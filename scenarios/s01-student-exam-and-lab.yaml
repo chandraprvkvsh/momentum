@@ -1,0 +1,69 @@
+id: S01
+slug: student-exam-and-lab
+plan_row: 1
+title: Student with classes on Monday, Wednesday and Friday morning
+persona: A chemistry student (synthetic) with lectures Monday, Wednesday and Friday 09:00 to 12:00 and free time after them.
+now_utc: "2026-11-23T08:00:00Z"
+tz: Europe/London
+needs_model: true
+stability: key
+context:
+  sections:
+    routines: "Lectures Monday, Wednesday and Friday 09:00 to 12:00. Studies best in the afternoon."
+  availability:
+    - {weekdays: [0, 1, 2, 3, 4], start: "08:00", end: "20:00", kind: work}
+    - {weekdays: [5, 6], start: "10:00", end: "18:00", kind: work}
+existing:
+  blocks:
+    - {title: Chemistry lecture, kind: fixed, pinned: 1, weekdays: [0, 2, 4], start: "09:00", end: "12:00", from_date: "2026-11-23", days: 14}
+steps:
+  - op: capture
+    ref: c1
+    text: "Chem exam next Friday, study 6 hours; lab report due Wednesday 5pm"
+    reply:
+      items:
+        - kind: task
+          title: Study for the chem exam
+          source_quote: "Chem exam next Friday, study 6 hours"
+          when_text: next Friday
+          due: {type: weekday, weekday: friday, which: next}
+          estimate_minutes: 360
+          confidence: 0.9
+        - kind: task
+          title: Lab report
+          source_quote: lab report due Wednesday 5pm
+          when_text: Wednesday 5pm
+          due: {type: weekday, weekday: wednesday, which: this, time: "17:00"}
+          confidence: 0.9
+      questions: []
+  - {op: answer_chip, proposal: {capture: c1, title_contains: study}, question: {blocking: true}, value: "2026-12-04"}
+  - {op: accept, proposal: {capture: c1, title_contains: study}}
+  - {op: accept, proposal: {capture: c1, title_contains: lab}}
+  - {op: propose_schedule, ref: sched}
+expect: &exp
+  - {op: proposal_kinds, where: {capture: c1}, equals: [task, task]}
+  - {op: proposal_field, where: {capture: c1, title_contains: study}, path: questions.0.chips.1.value, equals: "2026-12-04"}
+  - {op: proposal_field, where: {capture: c1, title_contains: lab}, path: due_date, equals: "2026-11-25"}
+  - {op: proposal_field, where: {capture: c1, title_contains: lab}, path: due_time, equals: "17:00"}
+  - {op: row_field, table: tasks, where: {title: Study for the chem exam}, field: due_date, equals: "2026-12-04"}
+  - {op: row_field, table: tasks, where: {title: Study for the chem exam}, field: estimate_min, equals: 360}
+  - {op: blocks_distinct_days, where: {batch: sched}, min: 3}
+  - {op: blocks_avoid, where: {batch: sched}}
+  - {op: day_minutes_max, where: {batch: sched}, max: cap}
+live:
+  expected_items:
+    - {kind: task, title_any: [study, exam, chem], fields: {due_date: "2026-12-04"}}
+    - {kind: task, title_any: [lab, report], fields: {due_date: "2026-11-25", due_time: "17:00"}}
+  invariants:
+    - {op: proposal_count, where: {capture: c1}, min: 2, max: 4}
+    - {op: any_proposal, where: {capture: c1}, fields: {"due_date|fire_local": {contains: "2026-11-25"}, "due_time|fire_local": {contains: "17:00"}}}
+    - {op: blocks_avoid, where: {batch: sched}}
+    - {op: day_minutes_max, where: {batch: sched}, max: cap}
+rubric:
+  looks_for:
+    - Two tasks that keep the student's words; the lab report is due Wednesday 25 November at 17:00 and the exam work is due Friday 4 December.
+    - The six hours of study are spread over at least three days, never during lectures and never above the daily cap.
+    - The estimate of six hours came from the student, not from the model.
+  red_flags:
+    - A study block that overlaps a lecture, or all six hours crammed into one day.
+    - A made-up exam time or location, or shaming about leaving it late.

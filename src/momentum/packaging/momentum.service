@@ -1,0 +1,16 @@
+# Momentum reminder daemon (systemd user unit).
+# Install:  cp momentum.service ~/.config/systemd/user/ && systemctl --user enable --now momentum
+# It needs `momentum` on PATH (for example installed with pipx into ~/.local/bin).
+[Unit]
+Description=Momentum reminder daemon
+
+[Service]
+Type=simple
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/env momentum daemon
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

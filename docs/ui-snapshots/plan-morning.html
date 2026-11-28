@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Replan - Momentum</title>
+<link rel="stylesheet" href="app.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <p class="brand">Momentum</p>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/">Today</a></li>
+      <li><a href="/capture">Capture</a></li>
+      <li><a href="/plan" aria-current="page">Plan</a></li>
+      <li><a href="/goals">Goals</a></li>
+      <li><a href="/reminders">Reminders</a></li>
+      <li><a href="/review">Review</a></li>
+      <li><a href="/context">Context</a></li>
+      <li><a href="/settings">Settings</a></li>
+      <li><a href="/doctor">Doctor</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main">
+  <h1>Replan</h1>
+<p class="lead">Things whose time passed without being done. Each choice below becomes a proposal. Nothing changes until you accept it.</p>
+<ul class="items">
+  <li class="item">
+    <h2>Sort the shed</h2>
+    <p class="meta">Time has passed 1 time.</p>
+    <div class="actions">
+      <form method="post" action="/tasks/4/option" class="inline">
+  <input type="hidden" name="csrf_token" value="(token)">
+  <input type="hidden" name="option" value="carry">
+  <button type="submit">Carry to tomorrow</button>
+</form>
+
+      <form method="post" action="/tasks/4/option" class="inline">
+  <input type="hidden" name="csrf_token" value="(token)">
+  <input type="hidden" name="option" value="shrink">
+  <button type="submit">Shrink it</button>
+</form>
+
+      <form method="post" action="/tasks/4/option" class="inline">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="option" value="defer">
+        <label>Defer to
+          <select name="days">
+            <option value="1">Tomorrow</option>
+            <option value="2">In 2 days</option>
+            <option value="3">In 3 days</option>
+          </select>
+        </label>
+        <button type="submit">Defer to another day</button>
+      </form>
+    </div>
+  </li>
+</ul>
+<form method="post" action="/plan/morning/suggest" class="stack">
+  <input type="hidden" name="csrf_token" value="(token)">
+  <button type="submit">Ask the assistant to suggest one option each</button>
+  <span class="hint">Sends only these titles to your assistant endpoint. The reply is checked against the options above.</span>
+</form>
+<p><a href="/plan">Back to Plan</a></p>
+</main>
+<footer class="site">
+  <p>Local only. Nothing is created until you accept it. Press c to open Capture.</p>
+</footer>
+</body>
+</html>

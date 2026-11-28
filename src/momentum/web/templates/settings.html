@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block content %}
+<section aria-labelledby="quiet-h">
+  <h2 id="quiet-h">Quiet hours</h2>
+  <form method="post" action="/settings/quiet" class="stack">
+    {{ m.csrf() }}
+    <div class="row">
+      <label>From <input type="time" name="quiet_start" value="{{ settings.quiet_start }}" required></label>
+      <label>To <input type="time" name="quiet_end" value="{{ settings.quiet_end }}" required></label>
+      <button type="submit">Save</button>
+    </div>
+  </form>
+</section>
+
+<section aria-labelledby="cap-h">
+  <h2 id="cap-h">Daily load and nudges</h2>
+  <form method="post" action="/settings/cap" class="stack">
+    {{ m.csrf() }}
+    <div class="row">
+      <label>Daily load cap (minutes) <input type="number" name="load_cap_min" value="{{ settings.load_cap_min }}" min="30" max="1440" required></label>
+      <button type="submit">Save</button>
+    </div>
+  </form>
+  <form method="post" action="/settings/budget" class="stack">
+    {{ m.csrf() }}
+    <div class="row">
+      <label>Nudge budget (soft nudges per day) <input type="number" name="budget" value="{{ settings.nudge_budget }}" min="0" max="100" required></label>
+      <button type="submit">Save</button>
+    </div>
+  </form>
+</section>
+
+<section aria-labelledby="tz-h">
+  <h2 id="tz-h">Time</h2>
+  <form method="post" action="/settings/timezone" class="stack">
+    {{ m.csrf() }}
+    <div class="row">
+      <label>Time zone <input type="text" name="tz" value="{{ tz }}" required></label>
+      <button type="submit">Save</button>
+    </div>
+  </form>
+  <form method="post" action="/settings/part-of-day" class="stack">
+    {{ m.csrf() }}
+    <div class="row">
+{% for name, value in part_of_day %}
+      <label>{{ name | capitalize }} starts <input type="time" name="{{ name }}" value="{{ value }}" required></label>
+{% endfor %}
+      <button type="submit">Save</button>
+    </div>
+  </form>
+</section>
+
+<section aria-labelledby="adj-h">
+  <h2 id="adj-h">Suggested adjustments</h2>
+  <p class="hint">When your plan gets too tight, the app can prepare up to three changes, at most once a day, such as moving one item to a day with room. They wait on Today. Nothing changes unless you accept them, and they go away after 24 hours.</p>
+  <form method="post" action="/settings/proactive" class="stack">
+    {{ m.csrf() }}
+    <label>Suggestions
+      <select name="mode">
+        <option value="off"{% if proactive_mode == "off" %} selected{% endif %}>Off</option>
+        <option value="in_app"{% if proactive_mode == "in_app" %} selected{% endif %}>In the app only</option>
+        <option value="notify"{% if proactive_mode == "notify" %} selected{% endif %}>In the app, with one desktop notification</option>
+      </select>
+    </label>
+    <label><input type="checkbox" name="daily_plan" value="on"{% if daily_plan_notify %} checked{% endif %}> Send a short plan for the day each morning</label>
+    <p class="hint">Notifications are off unless you choose them here. They count toward your nudge budget, wait out quiet hours and Do Not Disturb, and are never sent soon after a note was held for safety.</p>
+    <button type="submit">Save</button>
+  </form>
+</section>
+
+<section aria-labelledby="cal-h">
+  <h2 id="cal-h">Calendar import</h2>
+  <p>{{ copy.calendar_intro }}</p>
+  <p>{{ imported }} events imported. <a href="/calendar">Import a calendar file</a></p>
+</section>
+
+<section aria-labelledby="pref-h">
+  <h2 id="pref-h">Planning preferences</h2>
+{% if preferences %}
+  <ul>
+{% for key, text in preferences %}
+    <li>{{ text }}</li>
+{% endfor %}
+  </ul>
+  <p class="hint">Change these on the <a href="/context">Context</a> page.</p>
+{% else %}
+  <p>None yet. They appear after you accept a suggestion from your notes on the <a href="/context">Context</a> page.</p>
+{% endif %}
+</section>
+
+<section aria-labelledby="llm-h">
+  <h2 id="llm-h">Assistant endpoint</h2>
+  <dl class="facts">
+    <dt>Endpoint</dt><dd>{{ llm.url }}</dd>
+    <dt>Model</dt><dd>{{ llm.model }}</dd>
+    <dt>API key</dt><dd>{{ llm.key }}</dd>
+  </dl>
+  <p class="hint">Set by environment variables or the llm.env file, never here. The host is hidden on this page on purpose.</p>
+</section>
+
+<section aria-labelledby="data-h">
+  <h2 id="data-h">Your data</h2>
+  <dl class="facts">
+    <dt>Database</dt><dd>{{ db_path }}</dd>
+    <dt>Backups</dt><dd>{{ backups_dir }}</dd>
+    <dt>Settings folder</dt><dd>{{ config_dir }}</dd>
+  </dl>
+  <div class="actions">
+    {{ m.post_button("/settings/export/json", "Export everything (JSON)") }}
+    {{ m.post_button("/settings/export/markdown", "Export a readable copy (Markdown)") }}
+  </div>
+  <form method="post" action="/settings/import" enctype="multipart/form-data" class="stack">
+    {{ m.csrf() }}
+    <label>Import an export file (JSON) <input type="file" name="file" accept="application/json,.json" required></label>
+    <label>Only to replace what is here: type <code>replace everything</code> <input type="text" name="replace_confirm" autocomplete="off"></label>
+    <button type="submit">Import</button>
+  </form>
+</section>
+
+<section aria-labelledby="forget-h" class="danger">
+  <h2 id="forget-h">Forget everything</h2>
+  <p>{{ copy.forget_help }}</p>
+  <form method="post" action="/settings/forget" class="stack">
+    {{ m.csrf() }}
+    <label>Type <code>{{ copy.forget_phrase }}</code>
+      <input type="text" name="confirm" autocomplete="off" data-confirm-phrase="{{ copy.forget_phrase }}" data-confirm-target="forget-go">
+    </label>
+    <button type="submit" id="forget-go" class="danger-button">Erase everything</button>
+  </form>
+</section>
+{% endblock %}

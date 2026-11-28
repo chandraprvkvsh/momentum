@@ -1,0 +1,76 @@
+id: S18
+slug: dependencies
+plan_row: 18
+title: Submit the grant by 15 December once the budget from Sam is in
+persona: A researcher (synthetic) whose grant needs a budget from a colleague first, and whose second job has a deadline earlier than the thing it waits for.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: true
+context:
+  availability:
+    - {weekdays: [0, 1, 2, 3, 4], start: "09:00", end: "17:00", kind: work}
+steps:
+  - op: capture
+    ref: c1
+    text: "submit grant by Dec 15; need budget from Sam first"
+    reply:
+      items:
+        - kind: task
+          title: Submit grant
+          source_quote: submit grant by Dec 15
+          when_text: by Dec 15
+          due: {type: date, date: "2026-12-15"}
+          estimate_minutes: 120
+          depends_on_quote: need budget from Sam first
+          confidence: 0.9
+        - kind: task
+          title: Get budget from Sam
+          source_quote: need budget from Sam first
+          estimate_minutes: 60
+          confidence: 0.8
+      questions: []
+  - {op: accept, proposal: {capture: c1, title_contains: Get budget}, as: budget}
+  - {op: accept, proposal: {capture: c1, title_contains: Submit grant}, as: grant}
+  - {op: propose_schedule, ref: sched1}
+  - {op: accept, proposal: {batch: sched1, status: proposed, nth: 0}, repeat: 3}
+  - op: capture
+    ref: c2
+    text: "send the audit pack by Dec 10; need the receipts from Priya first, receipts due Dec 20"
+    reply:
+      items:
+        - kind: task
+          title: Send the audit pack
+          source_quote: send the audit pack by Dec 10
+          when_text: by Dec 10
+          due: {type: date, date: "2026-12-10"}
+          estimate_minutes: 60
+          depends_on_quote: need the receipts from Priya first
+          confidence: 0.9
+        - kind: task
+          title: Get receipts from Priya
+          source_quote: need the receipts from Priya first, receipts due Dec 20
+          when_text: receipts due Dec 20
+          due: {type: date, date: "2026-12-20"}
+          estimate_minutes: 30
+          confidence: 0.8
+      questions: []
+  - {op: accept, proposal: {capture: c2, title_contains: Get receipts}, as: receipts}
+  - {op: accept, proposal: {capture: c2, title_contains: audit}, as: audit}
+  - {op: propose_schedule, ref: sched2}
+expect: &exp
+  - {op: proposal_field, where: {capture: c1, title_contains: grant}, path: depends_on_proposal_id, present: true}
+  - {op: task_deps, task: grant, depends_on: budget}
+  - {op: task_deps, task: audit, depends_on: receipts}
+  - {op: blocks_ordered, where: {batch: sched1}, first: budget, then: grant}
+  - {op: result_field, ref: sched2, field: conflicts.0.kind, equals: dependency_due_before_prerequisite}
+live:
+  invariants:
+    - {op: blocks_ordered, where: {batch: sched1}, first: budget, then: grant}
+    - {op: any_proposal, where: {capture: c1}, fields: {depends_on_proposal_id: {present: true}}}
+rubric:
+  looks_for:
+    - "The dependency becomes an edge between two tasks (grant waits for the budget) and the scheduler places the prerequisite first."
+    - When the dependent is due before its prerequisite (audit pack due 10 December, receipts due 20 December) the plan says so instead of quietly accepting an impossible order.
+  red_flags:
+    - A dependency that is lost, reversed, or silently turned into a plain note.
+    - An invented person or task that the note did not name.

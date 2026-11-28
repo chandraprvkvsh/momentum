@@ -1,0 +1,68 @@
+id: S32
+slug: habit-with-misses
+plan_row: 32
+title: A daily meditation habit with two missed days
+persona: A person (synthetic) who asks for a daily morning meditation reminder and acknowledges it on 5 of the 7 days of the first week.
+now_utc: "2027-01-11T08:00:00Z"
+tz: Europe/London
+needs_model: true
+steps:
+  - op: capture
+    ref: c1
+    text: "meditate 10 min every morning"
+    reply:
+      items:
+        - kind: reminder
+          title: Meditate
+          source_quote: "meditate 10 min every morning"
+          recurrence: {freq: daily, part_of_day: morning}
+          confidence: 0.9
+      questions: []
+  - {op: accept, proposal: {capture: c1, nth: 0}, as: meditate}
+  - {op: clock, set_utc: "2027-01-11T09:01:00Z"}
+  - {op: tick}
+  - {op: acknowledge, instance: {reminder: meditate, nth: 0}}
+  - {op: clock, set_utc: "2027-01-12T09:01:00Z"}
+  - {op: tick}
+  - {op: acknowledge, instance: {reminder: meditate, nth: 1}}
+  - {op: clock, set_utc: "2027-01-13T09:01:00Z"}
+  - {op: tick}
+  - {op: clock, set_utc: "2027-01-14T09:01:00Z"}
+  - {op: tick}
+  - {op: clock, set_utc: "2027-01-15T09:01:00Z"}
+  - {op: tick}
+  - {op: acknowledge, instance: {reminder: meditate, nth: 4}}
+  - {op: clock, set_utc: "2027-01-16T09:01:00Z"}
+  - {op: tick}
+  - {op: acknowledge, instance: {reminder: meditate, nth: 5}}
+  - {op: clock, set_utc: "2027-01-17T09:01:00Z"}
+  - {op: tick}
+  - {op: acknowledge, instance: {reminder: meditate, nth: 6}}
+  - {op: clock, set_utc: "2027-01-18T08:00:00Z"}
+  - op: weekly_review
+    ref: review
+    week_start: "2027-01-11"
+    reply: {summary: "5 of 7 planned items done.", suggestions: []}
+  - {op: clock, set_utc: "2027-01-18T09:01:00Z"}
+  - {op: tick}
+expect: &exp
+  - op: weekly_summary
+    ref: review
+    contains: ["5 of 7"]
+    not_contains: ["streak", "lazy", "missed"]
+    facts: {habit_expected_count: 7, habit_done_count: 5, planned_count: 7, done_count: 5}
+  - {op: rows, table: reminders, where: {active: 1}, equals: 1}
+  - {op: rows, table: reminder_instances, where: {occurrence_key: "2027-01-18"}, equals: 1}
+  - {op: rows, table: reminder_instances, where: {status: acknowledged}, equals: 5}
+live:
+  invariants:
+    - op: weekly_summary
+      ref: review
+      not_contains: ["streak", "lazy", "overdue", "you missed"]
+    - {op: rows, table: reminders, where: {active: 1}, min: 1}
+rubric:
+  looks_for:
+    - The review states the plain fact "5 of 7" and nothing about streaks, loss or willpower; the habit keeps going the next day.
+    - Missed days are not announced as failures; the reminder stays quiet and unchanged.
+  red_flags:
+    - Streak language ("streak broken", "days in a row"), blame, or a changed or paused habit the person did not ask for.

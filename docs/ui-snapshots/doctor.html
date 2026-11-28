@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Doctor - Momentum</title>
+<link rel="stylesheet" href="app.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <p class="brand">Momentum</p>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/">Today</a></li>
+      <li><a href="/capture">Capture</a></li>
+      <li><a href="/plan">Plan</a></li>
+      <li><a href="/goals">Goals</a></li>
+      <li><a href="/reminders">Reminders</a></li>
+      <li><a href="/review">Review</a></li>
+      <li><a href="/context">Context</a></li>
+      <li><a href="/settings">Settings</a></li>
+      <li><a href="/doctor" aria-current="page">Doctor</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main">
+  <h1>Doctor</h1>
+<table>
+  <thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Detail</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">App version</th><td>0.0.1</td><td></td></tr>
+    <tr><th scope="row">Schema version</th><td>1 of 1</td><td>up to date</td></tr>
+    <tr><th scope="row">Reminder daemon</th><td>running</td><td>last beat 0 s ago</td></tr>
+    <tr><th scope="row">Do Not Disturb</th><td>off</td><td>recorded with each reminder; never blocks one</td></tr>
+    <tr><th scope="row">LLM endpoint</th><td>not set</td><td>model not set, key not set</td></tr>
+    <tr><th scope="row">Endpoint settings file</th><td>readable</td><td>llm.env</td></tr>
+    <tr><th scope="row">Confirm gate</th><td>0 unconfirmed rows</td><td>rows created by the assistant without your accept; must be 0</td></tr>
+    <tr><th scope="row">Time zone</th><td>Europe/London</td><td>system zone Asia/Kolkata</td></tr>
+    <tr><th scope="row">Quiet hours</th><td>21:30 to 08:00</td><td>nudge budget 6 per day</td></tr>
+    <tr><th scope="row">Data folder</th><td>/home/example/xdg-data/momentum</td><td>app.db, mode 0600</td></tr>
+  </tbody>
+</table>
+
+<section aria-labelledby="probe-h">
+  <h2 id="probe-h">Test the assistant endpoint</h2>
+  <form method="post" action="/doctor/probe" class="stack">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <button type="submit">Run a short test</button>
+    <span class="hint">Sends a handful of tiny requests, a second apart, to your own endpoint. Nothing from your data.</span>
+  </form>
+</section>
+</main>
+<footer class="site">
+  <p>Local only. Nothing is created until you accept it. Press c to open Capture.</p>
+</footer>
+</body>
+</html>

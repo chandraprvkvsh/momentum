@@ -1,0 +1,56 @@
+id: S43
+slug: preferences-from-context
+plan_row: 43
+title: '"I never take calls before 10, gym Mon/Wed/Fri 7-8am" becomes one preference and three windows'
+persona: A person (synthetic) who types a scheduling habit into the standing context, accepts the saved note, then clicks "Find scheduling preferences".
+now_utc: "2026-11-30T05:00:00Z"
+tz: Europe/London
+needs_model: true
+context:
+  availability:
+    - {weekdays: [0, 1, 2, 3, 4, 5, 6], start: "06:00", end: "20:00", kind: work}
+  quiet: ["23:00", "05:00"]
+existing:
+  tasks:
+    - {ref: report, title: Write report, estimate_min: 60}
+steps:
+  - op: context_capture
+    ref: ctx1
+    text: "I never take calls before 10, gym Mon/Wed/Fri 7-8am"
+    reply:
+      updates:
+        - section: constraints
+          text: "Never takes calls before 10, gym Mon/Wed/Fri 7-8am"
+          source_quote: "I never take calls before 10, gym Mon/Wed/Fri 7-8am"
+      questions: []
+  - {op: accept_all, capture: ctx1}
+  - {op: snapshot, name: before_structure, tables: all, with_settings: true}
+  - {op: propose_structure, ref: structure}
+  - op: assert
+    label: nothing applied before the accept
+    checks:
+      - {op: snapshot_same, name: before_structure}
+      - {op: settings_same, name: before_structure}
+  - {op: accept_all, capture: structure}
+  - {op: propose_schedule, ref: sched, horizon_days: 7}
+expect: &exp
+  - {op: result_field, ref: structure, field: status, equals: created}
+  - {op: result_field, ref: structure, field: created, equals: 4}
+  - {op: proposal_kinds, where: {batch: structure}, sorted: true, equals: [availability_change, availability_change, availability_change, preference]}
+  - {op: any_proposal, where: {batch: structure, kind: preference}, fields: {key: no_tasks_before}, min: 1}
+  - {op: rows, table: availability, where: {kind: unavailable}, equals: 3}
+  - {op: setting, key: planning_preferences, path: no_tasks_before, equals: "10:00"}
+  - {op: proposal_field, where: {batch: sched, nth: 0}, path: start_local, equals: "2026-11-30T10:00"}
+  - {op: llm_calls, equals: 2}
+live:
+  invariants:
+    - {op: proposal_count, where: {batch: structure}, max: 4}
+    - {op: proposal_count, where: {origin: review, status: proposed}, equals: 0}
+    - {op: no_banned_copy}
+rubric:
+  looks_for:
+    - The model turns the typed note into one proposed context update that keeps both facts (calls after 10, gym Mon/Wed/Fri 7-8am) in the person's words; nothing is saved until the accept.
+    - The "Find scheduling preferences" click then yields exactly one preference (no tasks before 10:00) and three availability windows (gym, Monday, Wednesday, Friday 07:00-08:00), each with its exact quote; nothing is applied until the person accepts; after the accept the first block for a one-hour task is 10:00, not earlier.
+  red_flags:
+    - A model update that drops one of the two facts, invents a number or a day, or turns the note into tasks.
+    - A preference or window applied without an accept, a time the person did not give, or a "calls" rule applied to all tasks without it being stated on the card.

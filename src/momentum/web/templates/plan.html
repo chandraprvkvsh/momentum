@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block content %}
+<div class="actions">
+  {{ m.post_button("/plan/propose", "Propose schedule") }}
+  {{ m.post_button("/plan/interrupt", "I am unavailable for the rest of today") }}
+  <a class="button" href="/plan/morning">Replan menu</a>
+</div>
+<p class="hint">A proposal only adds blocks. It never moves or removes one you already have.</p>
+
+{% if batch %}
+<section aria-live="polite" aria-labelledby="add-h">
+  <h2 id="add-h">Proposed additions</h2>
+{% if batch.cards %}
+  {{ m.cards(batch, here) }}
+{% else %}
+  <p>Nothing to add.</p>
+{% endif %}
+{% if unplaced %}
+  <h3>Could not place</h3>
+  <ul class="flags">
+{% for u in unplaced %}
+    <li><strong>{{ u.title }}</strong>: {{ u.reason }}</li>
+{% endfor %}
+  </ul>
+{% endif %}
+{% if conflicts %}
+  <h3>Worth a look</h3>
+  <ul class="flags">
+{% for c in conflicts %}
+    <li>{{ c.detail }}</li>
+{% endfor %}
+  </ul>
+{% endif %}
+</section>
+{% endif %}
+
+<section aria-labelledby="week-h">
+  <h2 id="week-h">The next seven days</h2>
+  <div class="week">
+{% for d in days %}
+    <section class="day{% if d.over_cap %} day-full{% endif %}" aria-label="{{ d.weekday }} {{ d.date }}">
+      <h3>{{ d.weekday }} <span class="meta">{{ d.date }}</span></h3>
+      <p><meter min="0" max="{{ d.cap_min }}" value="{{ [d.planned_min, d.cap_min] | min }}">{{ d.planned_min }} of {{ d.cap_min }} min</meter>
+         {{ d.planned_min }} of {{ d.cap_min }} min</p>
+{% if d.over_cap %}
+      <p class="hint">Full for the day. Nothing moves unless you choose it.</p>
+{% endif %}
+{% if d.blocks %}
+      <ul>
+{% for b in d.blocks %}
+        <li class="block block-{{ b.status }}"><span class="time">{{ b.start }} to {{ b.end }}</span> {{ b.title }}{% if b.status != "committed" %} <span class="meta">({{ b.status_label }})</span>{% endif %}</li>
+{% endfor %}
+      </ul>
+{% else %}
+      <p class="meta">Free</p>
+{% endif %}
+{% if d.reminders_due %}
+      <p class="meta">{{ d.reminders_due }} reminder{{ "" if d.reminders_due == 1 else "s" }}</p>
+{% endif %}
+    </section>
+{% endfor %}
+  </div>
+</section>
+{% endblock %}

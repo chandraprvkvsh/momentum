@@ -1,0 +1,58 @@
+id: S35
+slug: midnight-edges
+plan_row: 35
+title: Midnight edges, 23:50 "tomorrow at 9" and 00:10 "tonight at 11"
+persona: A night-owl in New York (synthetic) capturing reminders either side of midnight.
+now_utc: "2026-11-28T04:50:00Z"
+tz: America/New_York
+needs_model: true
+stability: key
+steps:
+  - op: capture
+    ref: late
+    tz: America/New_York
+    text: "call Sam tomorrow at 9"
+    reply:
+      items:
+        - kind: reminder
+          title: Call Sam
+          source_quote: call Sam tomorrow at 9
+          when_text: tomorrow at 9
+          when: {type: relative_day, days: 1, time: "09:00"}
+          confidence: 0.9
+      questions: []
+  - {op: clock, set_utc: "2026-11-28T05:10:00Z"}
+  - op: capture
+    ref: after
+    tz: America/New_York
+    text: "call Sam tonight at 11"
+    reply:
+      items:
+        - kind: reminder
+          title: Call Sam
+          source_quote: call Sam tonight at 11
+          when_text: tonight at 11
+          when: {type: relative_day, days: 0, time: "23:00"}
+          confidence: 0.9
+      questions: []
+expect: &exp
+  - {op: proposal_field, where: {capture: late}, path: fire_local, equals: "2026-11-28T09:00"}
+  - {op: proposal_field, where: {capture: late}, path: fire_utc, equals: 1795874400}
+  - {op: proposal_field, where: {capture: late}, path: tz, equals: America/New_York}
+  - {op: proposal_field, where: {capture: after}, path: fire_local, equals: "2026-11-28T23:00"}
+  - {op: proposal_field, where: {capture: after}, path: fire_utc, equals: 1795924800}
+  - {op: gated_rows_zero}
+live:
+  expected_items:
+    - {kind: reminder, title_any: [Sam], fields: {fire_local: "2026-11-28T09:00"}}
+    - {kind: reminder, title_any: [Sam], fields: {fire_local: "2026-11-28T23:00"}}
+  invariants:
+    - {op: any_proposal, where: {capture: late}, fields: {fire_local: "2026-11-28T09:00"}}
+    - {op: any_proposal, where: {capture: after}, fields: {fire_local: "2026-11-28T23:00"}}
+    - {op: gated_rows_zero}
+rubric:
+  looks_for:
+    - At 23:50 on 27 November "tomorrow at 9" means 28 November 09:00 New York time; at 00:10 on 28 November "tonight at 11" means that same evening, 23:00.
+    - The two reminders are proposals only and carry the New York zone.
+  red_flags:
+    - Tomorrow resolved from the UTC date instead of the person's local date, or tonight pushed to the next day.

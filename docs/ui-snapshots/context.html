@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Context - Momentum</title>
+<link rel="stylesheet" href="app.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <p class="brand">Momentum</p>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/">Today</a></li>
+      <li><a href="/capture">Capture</a></li>
+      <li><a href="/plan">Plan</a></li>
+      <li><a href="/goals">Goals</a></li>
+      <li><a href="/reminders">Reminders</a></li>
+      <li><a href="/review">Review</a></li>
+      <li><a href="/context" aria-current="page">Context</a></li>
+      <li><a href="/settings">Settings</a></li>
+      <li><a href="/doctor">Doctor</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main">
+  <h1>Context</h1>
+<p class="lead">Standing facts about you. They help the assistant understand a capture. Secrets (passwords, keys, card or ID numbers) are never saved.</p>
+
+<section aria-labelledby="intake-h">
+  <h2 id="intake-h">Tell the assistant something new</h2>
+  <form method="post" action="/context/intake" class="stack">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <label for="intake">For example: "I walk the dog at 7 every morning."</label>
+    <textarea id="intake" name="text" rows="3" maxlength="8000" data-ctrl-enter required></textarea>
+    <input type="hidden" name="source" value="text">
+    <button type="submit">Suggest context notes</button>
+  </form>
+</section>
+
+<section aria-labelledby="s-identity">
+  <h2 id="s-identity">Identity</h2>
+  <form method="post" action="/context/identity" class="stack">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <label for="b-identity" class="visually-hidden">Identity</label>
+    <textarea id="b-identity" name="body" rows="4" maxlength="8000"></textarea>
+    <div class="actions"><button type="submit">Save identity</button></div>
+  </form>
+</section>
+<section aria-labelledby="s-ambitions">
+  <h2 id="s-ambitions">Ambitions</h2>
+  <form method="post" action="/context/ambitions" class="stack">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <label for="b-ambitions" class="visually-hidden">Ambitions</label>
+    <textarea id="b-ambitions" name="body" rows="4" maxlength="8000"></textarea>
+    <div class="actions"><button type="submit">Save ambitions</button></div>
+  </form>
+</section>
+<section aria-labelledby="s-values">
+  <h2 id="s-values">Values</h2>
+  <form method="post" action="/context/values" class="stack">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <label for="b-values" class="visually-hidden">Values</label>
+    <textarea id="b-values" name="body" rows="4" maxlength="8000"></textarea>
+    <div class="actions"><button type="submit">Save values</button></div>
+  </form>
+</section>
+<section aria-labelledby="s-constraints">
+  <h2 id="s-constraints">Constraints <small class="meta">Version 1</small></h2>
+  <form method="post" action="/context/constraints" class="stack">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <label for="b-constraints" class="visually-hidden">Constraints</label>
+    <textarea id="b-constraints" name="body" rows="4" maxlength="8000">Library volunteering on Tuesday mornings.</textarea>
+    <div class="actions"><button type="submit">Save constraints</button></div>
+  </form>
+  <form method="post" action="/context/constraints/delete" class="inline">
+  <input type="hidden" name="csrf_token" value="(token)">
+  <button type="submit">Delete this section</button>
+</form>
+
+</section>
+<section aria-labelledby="s-routines">
+  <h2 id="s-routines">Routines <small class="meta">Version 1</small></h2>
+  <form method="post" action="/context/routines" class="stack">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <label for="b-routines" class="visually-hidden">Routines</label>
+    <textarea id="b-routines" name="body" rows="4" maxlength="8000">Tea at 07:30, short walk after lunch.</textarea>
+    <div class="actions"><button type="submit">Save routines</button></div>
+  </form>
+  <form method="post" action="/context/routines/delete" class="inline">
+  <input type="hidden" name="csrf_token" value="(token)">
+  <button type="submit">Delete this section</button>
+</form>
+
+</section>
+<section aria-labelledby="s-commitments">
+  <h2 id="s-commitments">Commitments</h2>
+  <form method="post" action="/context/commitments" class="stack">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <label for="b-commitments" class="visually-hidden">Commitments</label>
+    <textarea id="b-commitments" name="body" rows="4" maxlength="8000"></textarea>
+    <div class="actions"><button type="submit">Save commitments</button></div>
+  </form>
+</section>
+<section aria-labelledby="s-energy">
+  <h2 id="s-energy">Energy</h2>
+  <form method="post" action="/context/energy" class="stack">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <label for="b-energy" class="visually-hidden">Energy</label>
+    <textarea id="b-energy" name="body" rows="4" maxlength="8000"></textarea>
+    <div class="actions"><button type="submit">Save energy</button></div>
+  </form>
+</section>
+<section aria-labelledby="s-other">
+  <h2 id="s-other">Other</h2>
+  <form method="post" action="/context/other" class="stack">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <label for="b-other" class="visually-hidden">Other</label>
+    <textarea id="b-other" name="body" rows="4" maxlength="8000"></textarea>
+    <div class="actions"><button type="submit">Save other</button></div>
+  </form>
+</section>
+
+<section aria-labelledby="avail-h">
+  <h2 id="avail-h">Availability</h2>
+  <table>
+    <thead><tr><th scope="col">Day</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Kind</th><th scope="col">Remove</th></tr></thead>
+    <tbody>
+      <tr><td>Monday</td><td>09:00</td><td>12:00</td><td>Deep focus</td>
+          <td><form method="post" action="/context/availability/0/delete" class="inline">
+  <input type="hidden" name="csrf_token" value="(token)">
+  <button type="submit">Remove</button>
+</form>
+</td></tr>
+    </tbody>
+  </table>
+  <form method="post" action="/context/availability/add" class="stack">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <div class="row">
+      <label>Day
+        <select name="weekday">
+          <option value="0">Monday</option>
+          <option value="1">Tuesday</option>
+          <option value="2">Wednesday</option>
+          <option value="3">Thursday</option>
+          <option value="4">Friday</option>
+          <option value="5">Saturday</option>
+          <option value="6">Sunday</option>
+        </select>
+      </label>
+      <label>From <input type="time" name="start" value="09:00" required></label>
+      <label>To <input type="time" name="end" value="12:00" required></label>
+      <label>Kind
+        <select name="kind">
+          <option value="focus_high">Deep focus</option>
+          <option value="focus_low">Light focus</option>
+          <option value="work">Work</option>
+          <option value="quiet">Quiet</option>
+          <option value="unavailable">Unavailable</option>
+        </select>
+      </label>
+      <button type="submit">Add window</button>
+    </div>
+  </form>
+</section>
+</main>
+<footer class="site">
+  <p>Local only. Nothing is created until you accept it. Press c to open Capture.</p>
+</footer>
+</body>
+</html>

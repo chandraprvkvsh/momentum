@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block content %}
+<section class="care">
+  <p>{{ message }}</p>
+{% if no_endpoint %}
+  <p>{{ copy.no_llm }}</p>
+{% endif %}
+{% if actions %}
+  <div class="actions">
+    {{ m.post_button("/capture/" ~ capture_id ~ "/retry", "Try again") }}
+    <a class="button" href="/capture/manual?capture={{ capture_id }}">Add manually</a>
+  </div>
+{% endif %}
+</section>
+<p><a href="/capture">Back to Capture</a></p>
+{% endblock %}

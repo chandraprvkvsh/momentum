@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Plan - Momentum</title>
+<link rel="stylesheet" href="app.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <p class="brand">Momentum</p>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/">Today</a></li>
+      <li><a href="/capture">Capture</a></li>
+      <li><a href="/plan" aria-current="page">Plan</a></li>
+      <li><a href="/goals">Goals</a></li>
+      <li><a href="/reminders">Reminders</a></li>
+      <li><a href="/review">Review</a></li>
+      <li><a href="/context">Context</a></li>
+      <li><a href="/settings">Settings</a></li>
+      <li><a href="/doctor">Doctor</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main">
+  <h1>Plan</h1>
+<div class="actions">
+  <form method="post" action="/plan/propose" class="inline">
+  <input type="hidden" name="csrf_token" value="(token)">
+  <button type="submit">Propose schedule</button>
+</form>
+
+  <form method="post" action="/plan/interrupt" class="inline">
+  <input type="hidden" name="csrf_token" value="(token)">
+  <button type="submit">I am unavailable for the rest of today</button>
+</form>
+
+  <a class="button" href="/plan/morning">Replan menu</a>
+</div>
+<p class="hint">A proposal only adds blocks. It never moves or removes one you already have.</p>
+
+
+<section aria-labelledby="week-h">
+  <h2 id="week-h">The next seven days</h2>
+  <div class="week">
+    <section class="day" aria-label="Friday 2026-11-27">
+      <h3>Friday <span class="meta">2026-11-27</span></h3>
+      <p><meter min="0" max="300" value="60">60 of 300 min</meter>
+         60 of 300 min</p>
+      <ul>
+        <li class="block block-committed"><span class="time">11:00 to 12:00</span> Write the garden club newsletter</li>
+      </ul>
+      <p class="meta">1 reminder</p>
+    </section>
+    <section class="day" aria-label="Saturday 2026-11-28">
+      <h3>Saturday <span class="meta">2026-11-28</span></h3>
+      <p><meter min="0" max="300" value="0">0 of 300 min</meter>
+         0 of 300 min</p>
+      <p class="meta">Free</p>
+    </section>
+    <section class="day" aria-label="Sunday 2026-11-29">
+      <h3>Sunday <span class="meta">2026-11-29</span></h3>
+      <p><meter min="0" max="300" value="0">0 of 300 min</meter>
+         0 of 300 min</p>
+      <p class="meta">Free</p>
+    </section>
+    <section class="day" aria-label="Monday 2026-11-30">
+      <h3>Monday <span class="meta">2026-11-30</span></h3>
+      <p><meter min="0" max="300" value="0">0 of 300 min</meter>
+         0 of 300 min</p>
+      <p class="meta">Free</p>
+    </section>
+    <section class="day" aria-label="Tuesday 2026-12-01">
+      <h3>Tuesday <span class="meta">2026-12-01</span></h3>
+      <p><meter min="0" max="300" value="0">0 of 300 min</meter>
+         0 of 300 min</p>
+      <p class="meta">Free</p>
+    </section>
+    <section class="day" aria-label="Wednesday 2026-12-02">
+      <h3>Wednesday <span class="meta">2026-12-02</span></h3>
+      <p><meter min="0" max="300" value="0">0 of 300 min</meter>
+         0 of 300 min</p>
+      <p class="meta">Free</p>
+    </section>
+    <section class="day" aria-label="Thursday 2026-12-03">
+      <h3>Thursday <span class="meta">2026-12-03</span></h3>
+      <p><meter min="0" max="300" value="0">0 of 300 min</meter>
+         0 of 300 min</p>
+      <p class="meta">Free</p>
+    </section>
+  </div>
+</section>
+</main>
+<footer class="site">
+  <p>Local only. Nothing is created until you accept it. Press c to open Capture.</p>
+</footer>
+</body>
+</html>

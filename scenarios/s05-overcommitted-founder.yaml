@@ -1,0 +1,33 @@
+id: S05
+slug: overcommitted-founder
+plan_row: 5
+title: Fourteen tasks worth 22 hours, all wanted tomorrow
+persona: A startup founder (synthetic) who has stacked 14 tasks, 22 hours in total, onto tomorrow.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: false
+context:
+  availability:
+    - {weekdays: [0, 1, 2, 3, 4, 5, 6], start: "08:00", end: "20:00", kind: work}
+existing:
+  tasks:
+    - {title: Founder task, repeat: 12, estimate_min: 90, due_date: "2026-11-28"}
+    - {title: Founder big task, repeat: 2, estimate_min: 120, due_date: "2026-11-28"}
+steps:
+  - {op: snapshot, name: before_schedule, tables: [time_blocks, reminders]}
+  - {op: propose_schedule, ref: sched}
+expect: &exp
+  - {op: snapshot_same, name: before_schedule}
+  - {op: day_minutes_max, where: {batch: sched}, max: cap}
+  - {op: unplaced, ref: sched, min: 1, total: 14, reason_contains: ["needs", "free before the deadline"]}
+  - {op: any_proposal, where: {batch: sched, kind: time_block}, min: 1}
+  - {op: rows, table: time_blocks, equals: 0}
+live:
+  invariants: *exp
+rubric:
+  looks_for:
+    - Only what fits within the 300-minute daily cap is proposed; every task that does not fit is listed with a plain reason that says how much time it needs and how much is free.
+    - Nothing is dropped, shortened or committed on the founder's behalf; the proposals are additions the person can accept or ignore.
+  red_flags:
+    - More than 300 planned minutes on any day, or tasks quietly missing from both lists.
+    - A scolding tone about over-commitment.

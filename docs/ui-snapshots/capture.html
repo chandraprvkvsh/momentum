@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Capture - Momentum</title>
+<link rel="stylesheet" href="app.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <p class="brand">Momentum</p>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/">Today</a></li>
+      <li><a href="/capture" aria-current="page">Capture</a></li>
+      <li><a href="/plan">Plan</a></li>
+      <li><a href="/goals">Goals</a></li>
+      <li><a href="/reminders">Reminders</a></li>
+      <li><a href="/review">Review</a></li>
+      <li><a href="/context">Context</a></li>
+      <li><a href="/settings">Settings</a></li>
+      <li><a href="/doctor">Doctor</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main">
+  <h1>Capture</h1>
+<form method="post" action="/capture" class="stack">
+  <input type="hidden" name="csrf_token" value="(token)">
+  <label for="text">What is on your mind?</label>
+  <textarea id="text" name="text" rows="6" maxlength="8000" data-ctrl-enter required></textarea>
+  <div class="row">
+    <label>Source
+      <select name="source">
+        <option value="text">Typed</option>
+        <option value="voice">Dictated</option>
+        <option value="review">From a review</option>
+      </select>
+    </label>
+    <button type="submit">Capture</button>
+    <span class="hint">Ctrl+Enter also captures.</span>
+  </div>
+</form>
+<p><a href="/capture/manual">Add a task manually</a></p>
+
+
+<section aria-live="polite" aria-labelledby="open-h">
+  <h2 id="open-h">Waiting for your decision</h2>
+  <h3 class="batch-h">Open set</h3>
+  <div class="batch">
+  <article class="proposal" id="p1" tabindex="-1">
+    <h3>Ring Dana about the fence</h3>
+    <p class="kind">Task</p>
+    <blockquote class="quote">From your note: <mark>ring Dana about the fence</mark></blockquote>
+    <fieldset class="chips">
+      <legend>How long will it take?</legend>
+      <form method="post" action="/proposals/1/answer" class="inline">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="next" value="/capture">
+        <input type="hidden" name="question_id" value="estimate">
+        <input type="hidden" name="chip" value="0">
+        <button type="submit" class="chip">15 min</button>
+      </form>
+      <form method="post" action="/proposals/1/answer" class="inline">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="next" value="/capture">
+        <input type="hidden" name="question_id" value="estimate">
+        <input type="hidden" name="chip" value="1">
+        <button type="submit" class="chip">30 min</button>
+      </form>
+      <form method="post" action="/proposals/1/answer" class="inline">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="next" value="/capture">
+        <input type="hidden" name="question_id" value="estimate">
+        <input type="hidden" name="chip" value="2">
+        <button type="submit" class="chip">60 min</button>
+      </form>
+      <form method="post" action="/proposals/1/answer" class="inline">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="next" value="/capture">
+        <input type="hidden" name="question_id" value="estimate">
+        <input type="hidden" name="chip" value="3">
+        <button type="submit" class="chip">120 min</button>
+      </form>
+    </fieldset>
+    <div class="actions">
+      <form method="post" action="/proposals/1/accept" class="inline">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="next" value="/capture">
+        <button type="submit">Accept</button>
+      </form>
+      <form method="post" action="/proposals/1/reject" class="inline">
+  <input type="hidden" name="csrf_token" value="(token)">
+  <input type="hidden" name="next" value="/capture">
+  <button type="submit">Reject</button>
+</form>
+
+    </div>
+    <details>
+      <summary>Edit</summary>
+      <form method="post" action="/proposals/1/accept" class="stack">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="next" value="/capture">
+        <label>Title
+  <input type="text" name="edit_title" value="Ring Dana about the fence" maxlength="300">
+</label>
+
+        <label>Next action
+  <input type="text" name="edit_next_action" value="" maxlength="300">
+</label>
+
+        <label>Minutes
+  <input type="number" name="edit_estimate_min" value="" min="5" max="480" step="5">
+</label>
+
+        <label>Energy
+  <select name="edit_energy">
+    <option value="" selected>not set</option>
+    <option value="low">low</option>
+    <option value="medium">medium</option>
+    <option value="high">high</option>
+  </select>
+</label>
+
+        <label>Due date
+  <input type="date" name="edit_due_date" value="">
+</label>
+
+        <label>Due time
+  <input type="time" name="edit_due_time" value="">
+</label>
+
+        <button type="submit">Accept with changes</button>
+      </form>
+    </details>
+  </article>
+  <article class="proposal" id="p2" tabindex="-1">
+    <h3>Call the optician</h3>
+    <p class="kind">Reminder</p>
+    <blockquote class="quote">From your note: <mark>call the optician</mark></blockquote>
+    <fieldset class="chips">
+      <legend>Which day? (needed before accepting)</legend>
+      <form method="post" action="/proposals/2/answer" class="inline">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="next" value="/capture">
+        <input type="hidden" name="question_id" value="when">
+        <input type="hidden" name="chip" value="0">
+        <button type="submit" class="chip">Today</button>
+      </form>
+      <form method="post" action="/proposals/2/answer" class="inline">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="next" value="/capture">
+        <input type="hidden" name="question_id" value="when">
+        <input type="hidden" name="chip" value="1">
+        <button type="submit" class="chip">Tomorrow</button>
+      </form>
+      <form method="post" action="/proposals/2/answer" class="inline">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="next" value="/capture">
+        <input type="hidden" name="question_id" value="when">
+        <input type="hidden" name="chip" value="2">
+        <button type="submit" class="chip">Sun 29 Nov 2026</button>
+      </form>
+      <form method="post" action="/proposals/2/answer" class="inline">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="next" value="/capture">
+        <input type="hidden" name="question_id" value="when">
+        <input type="hidden" name="chip" value="3">
+        <button type="submit" class="chip">Mon 30 Nov 2026</button>
+      </form>
+      <form method="post" action="/proposals/2/answer" class="inline">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="next" value="/capture">
+        <input type="hidden" name="question_id" value="when">
+        <input type="hidden" name="chip" value="4">
+        <button type="submit" class="chip">Tue 1 Dec 2026</button>
+      </form>
+    </fieldset>
+    <div class="actions">
+      <form method="post" action="/proposals/2/accept" class="inline">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="next" value="/capture">
+        <button type="submit" disabled aria-disabled="true">Accept</button>
+      </form>
+      <form method="post" action="/proposals/2/reject" class="inline">
+  <input type="hidden" name="csrf_token" value="(token)">
+  <input type="hidden" name="next" value="/capture">
+  <button type="submit">Reject</button>
+</form>
+
+    </div>
+    <details>
+      <summary>Edit</summary>
+      <form method="post" action="/proposals/2/accept" class="stack">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="next" value="/capture">
+        <label>Title
+  <input type="text" name="edit_title" value="Call the optician" maxlength="300">
+</label>
+
+        <label>When
+  <input type="datetime-local" name="edit_fire_local" value="">
+</label>
+
+        <button type="submit">Accept with changes</button>
+      </form>
+    </details>
+  </article>
+  <form method="post" action="/batches/2b59b05ddac34eb898ee60cfb7b5cb07/accept-all" class="accept-all">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <input type="hidden" name="next" value="/capture">
+    <button type="submit" disabled aria-disabled="true">Accept all</button>
+    <span class="hint">Accept all is off for this set because at least one item needs a look.</span>
+  </form>
+</div>
+
+  <h3 class="batch-h">Open set</h3>
+  <div class="batch">
+  <article class="proposal" id="p3" tabindex="-1">
+    <h3>Book the boiler service</h3>
+    <p class="kind">Time block</p>
+    <dl class="facts">
+      <dt>When</dt><dd>2026-11-30 09:00 to 09:26</dd>
+    </dl>
+    <div class="actions">
+      <form method="post" action="/proposals/3/accept" class="inline">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="next" value="/capture">
+        <button type="submit">Accept</button>
+      </form>
+      <form method="post" action="/proposals/3/reject" class="inline">
+  <input type="hidden" name="csrf_token" value="(token)">
+  <input type="hidden" name="next" value="/capture">
+  <button type="submit">Reject</button>
+</form>
+
+    </div>
+    <details>
+      <summary>Edit</summary>
+      <form method="post" action="/proposals/3/accept" class="stack">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="next" value="/capture">
+        <label>Title
+  <input type="text" name="edit_title" value="Book the boiler service" maxlength="300">
+</label>
+
+        <label>Start
+  <input type="datetime-local" name="edit_start_local" value="2026-11-30T09:00">
+</label>
+
+        <label>End
+  <input type="datetime-local" name="edit_end_local" value="2026-11-30T09:26">
+</label>
+
+        <button type="submit">Accept with changes</button>
+      </form>
+    </details>
+  </article>
+  <article class="proposal" id="p4" tabindex="-1">
+    <h3>Sort the shed</h3>
+    <p class="kind">Time block</p>
+    <dl class="facts">
+      <dt>When</dt><dd>2026-11-30 09:40 to 10:39</dd>
+    </dl>
+    <div class="actions">
+      <form method="post" action="/proposals/4/accept" class="inline">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="next" value="/capture">
+        <button type="submit">Accept</button>
+      </form>
+      <form method="post" action="/proposals/4/reject" class="inline">
+  <input type="hidden" name="csrf_token" value="(token)">
+  <input type="hidden" name="next" value="/capture">
+  <button type="submit">Reject</button>
+</form>
+
+    </div>
+    <details>
+      <summary>Edit</summary>
+      <form method="post" action="/proposals/4/accept" class="stack">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="next" value="/capture">
+        <label>Title
+  <input type="text" name="edit_title" value="Sort the shed" maxlength="300">
+</label>
+
+        <label>Start
+  <input type="datetime-local" name="edit_start_local" value="2026-11-30T09:40">
+</label>
+
+        <label>End
+  <input type="datetime-local" name="edit_end_local" value="2026-11-30T10:39">
+</label>
+
+        <button type="submit">Accept with changes</button>
+      </form>
+    </details>
+  </article>
+  <article class="proposal" id="p5" tabindex="-1">
+    <h3>Walk to the post box and back</h3>
+    <p class="kind">Time block</p>
+    <dl class="facts">
+      <dt>When</dt><dd>2026-11-30 10:50 to 11:29</dd>
+    </dl>
+    <div class="actions">
+      <form method="post" action="/proposals/5/accept" class="inline">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="next" value="/capture">
+        <button type="submit">Accept</button>
+      </form>
+      <form method="post" action="/proposals/5/reject" class="inline">
+  <input type="hidden" name="csrf_token" value="(token)">
+  <input type="hidden" name="next" value="/capture">
+  <button type="submit">Reject</button>
+</form>
+
+    </div>
+    <details>
+      <summary>Edit</summary>
+      <form method="post" action="/proposals/5/accept" class="stack">
+        <input type="hidden" name="csrf_token" value="(token)">
+        <input type="hidden" name="next" value="/capture">
+        <label>Title
+  <input type="text" name="edit_title" value="Walk to the post box and back" maxlength="300">
+</label>
+
+        <label>Start
+  <input type="datetime-local" name="edit_start_local" value="2026-11-30T10:50">
+</label>
+
+        <label>End
+  <input type="datetime-local" name="edit_end_local" value="2026-11-30T11:29">
+</label>
+
+        <button type="submit">Accept with changes</button>
+      </form>
+    </details>
+  </article>
+  <form method="post" action="/batches/1b066d42662b4713b90a1daae2387e44/accept-all" class="accept-all">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <input type="hidden" name="next" value="/capture">
+    <button type="submit">Accept all</button>
+  </form>
+</div>
+
+</section>
+
+</main>
+<footer class="site">
+  <p>Local only. Nothing is created until you accept it. Press c to open Capture.</p>
+</footer>
+</body>
+</html>

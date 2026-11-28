@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Settings - Momentum</title>
+<link rel="stylesheet" href="app.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <p class="brand">Momentum</p>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/">Today</a></li>
+      <li><a href="/capture">Capture</a></li>
+      <li><a href="/plan">Plan</a></li>
+      <li><a href="/goals">Goals</a></li>
+      <li><a href="/reminders">Reminders</a></li>
+      <li><a href="/review">Review</a></li>
+      <li><a href="/context">Context</a></li>
+      <li><a href="/settings" aria-current="page">Settings</a></li>
+      <li><a href="/doctor">Doctor</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main">
+  <h1>Settings</h1>
+<section aria-labelledby="quiet-h">
+  <h2 id="quiet-h">Quiet hours</h2>
+  <form method="post" action="/settings/quiet" class="stack">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <div class="row">
+      <label>From <input type="time" name="quiet_start" value="21:30" required></label>
+      <label>To <input type="time" name="quiet_end" value="08:00" required></label>
+      <button type="submit">Save</button>
+    </div>
+  </form>
+</section>
+
+<section aria-labelledby="cap-h">
+  <h2 id="cap-h">Daily load and nudges</h2>
+  <form method="post" action="/settings/cap" class="stack">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <div class="row">
+      <label>Daily load cap (minutes) <input type="number" name="load_cap_min" value="300" min="30" max="1440" required></label>
+      <button type="submit">Save</button>
+    </div>
+  </form>
+  <form method="post" action="/settings/budget" class="stack">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <div class="row">
+      <label>Nudge budget (soft nudges per day) <input type="number" name="budget" value="6" min="0" max="100" required></label>
+      <button type="submit">Save</button>
+    </div>
+  </form>
+</section>
+
+<section aria-labelledby="tz-h">
+  <h2 id="tz-h">Time</h2>
+  <form method="post" action="/settings/timezone" class="stack">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <div class="row">
+      <label>Time zone <input type="text" name="tz" value="Europe/London" required></label>
+      <button type="submit">Save</button>
+    </div>
+  </form>
+  <form method="post" action="/settings/part-of-day" class="stack">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <div class="row">
+      <label>Morning starts <input type="time" name="morning" value="09:00" required></label>
+      <label>Afternoon starts <input type="time" name="afternoon" value="14:00" required></label>
+      <label>Evening starts <input type="time" name="evening" value="19:00" required></label>
+      <button type="submit">Save</button>
+    </div>
+  </form>
+</section>
+
+<section aria-labelledby="llm-h">
+  <h2 id="llm-h">Assistant endpoint</h2>
+  <dl class="facts">
+    <dt>Endpoint</dt><dd>not set</dd>
+    <dt>Model</dt><dd>not set</dd>
+    <dt>API key</dt><dd>not set</dd>
+  </dl>
+  <p class="hint">Set by environment variables or the llm.env file, never here. The host is hidden on this page on purpose.</p>
+</section>
+
+<section aria-labelledby="data-h">
+  <h2 id="data-h">Your data</h2>
+  <dl class="facts">
+    <dt>Database</dt><dd>/home/example/xdg-data/momentum/app.db</dd>
+    <dt>Backups</dt><dd>/home/example/backups</dd>
+    <dt>Settings folder</dt><dd>/home/example/xdg-config/momentum</dd>
+  </dl>
+  <div class="actions">
+    <form method="post" action="/settings/export/json" class="inline">
+  <input type="hidden" name="csrf_token" value="(token)">
+  <button type="submit">Export everything (JSON)</button>
+</form>
+
+    <form method="post" action="/settings/export/markdown" class="inline">
+  <input type="hidden" name="csrf_token" value="(token)">
+  <button type="submit">Export a readable copy (Markdown)</button>
+</form>
+
+  </div>
+  <form method="post" action="/settings/import" enctype="multipart/form-data" class="stack">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <label>Import an export file (JSON) <input type="file" name="file" accept="application/json,.json" required></label>
+    <label>Only to replace what is here: type <code>replace everything</code> <input type="text" name="replace_confirm" autocomplete="off"></label>
+    <button type="submit">Import</button>
+  </form>
+</section>
+
+<section aria-labelledby="forget-h" class="danger">
+  <h2 id="forget-h">Forget everything</h2>
+  <p>This erases every task, goal, note and setting stored by this app. Type the phrase to enable the button.</p>
+  <form method="post" action="/settings/forget" class="stack">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <label>Type <code>forget everything</code>
+      <input type="text" name="confirm" autocomplete="off" data-confirm-phrase="forget everything" data-confirm-target="forget-go">
+    </label>
+    <button type="submit" id="forget-go" class="danger-button">Erase everything</button>
+  </form>
+</section>
+</main>
+<footer class="site">
+  <p>Local only. Nothing is created until you accept it. Press c to open Capture.</p>
+</footer>
+</body>
+</html>

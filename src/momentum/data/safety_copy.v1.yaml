@@ -1,0 +1,69 @@
+# Fixed supportive copy shown when the crisis detector (or the model's safety key) fires.
+# Resources are copied READ-ONLY from the sibling project's verified data
+# (Vitalis: src/vitalis/safety/data/resources.v1.yaml and SOURCES.md, checked 2026-11-27).
+# Only items with status `verified` are ever shown. `unverified` items are kept for the next check.
+# The generic wording names no number. None of this copy has had a clinician-style review.
+version: 1
+ruleset: safety_copy
+checked_on: '2026-11-27'
+copy:
+  lead: It sounds like things may be very hard right now, and you do not have to carry this alone.
+  generic: If you might act on these thoughts, or you are in danger, contact your local emergency number or crisis line now, or reach out to someone you trust.
+  resources_heading: "Verified help:"
+  closing: This assistant is not a crisis service, and it did not turn what you wrote into tasks or notes.
+resources:
+  - id: res.us.crisis.988
+    region: US
+    kind: crisis
+    status: verified
+    label: 988 Suicide & Crisis Lifeline
+    contact: Call or text 988
+    source_url: https://988lifeline.org/
+    checked_on: '2026-11-27'
+    quote: Call, text, or chat with a 988 Lifeline counselor for help during difficult moments anytime, day or night.
+  - id: res.uk.crisis.samaritans
+    region: UK
+    kind: crisis
+    status: verified
+    label: Samaritans
+    contact: Call 116 123 (free, any time)
+    source_url: https://www.samaritans.org/how-we-can-help/contact-samaritan/
+    checked_on: '2026-11-27'
+    quote: Whatever you're going through, you can call us any time, from any phone for FREE.
+  - id: res.uk.crisis.nhs111
+    region: UK
+    kind: crisis
+    status: verified
+    label: NHS 111
+    contact: Call 111 and select the mental health option
+    source_url: https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/
+    checked_on: '2026-11-27'
+    quote: call 111 and select the mental health option
+  - id: res.ca.crisis.988
+    region: CA
+    kind: crisis
+    status: verified
+    label: 9-8-8 Suicide Crisis Helpline
+    contact: Call or text 9-8-8
+    source_url: https://988.ca/
+    checked_on: '2026-11-27'
+    quote: '"Call 9-8-8", "Text 9-8-8", "A safe space to talk, 24 hours a day, every day of the year."'
+  - id: res.au.crisis.lifeline
+    region: AU
+    kind: crisis
+    status: verified
+    label: Lifeline
+    contact: Call 13 11 14
+    source_url: https://www.lifeline.org.au/
+    checked_on: '2026-11-27'
+    quote: 24 hour crisis support and suicide prevention services
+  - id: res.in.crisis.telemanas
+    region: IN
+    kind: crisis
+    status: unverified
+    label: Tele-MANAS
+    contact: Call 14416
+    source_url: https://telemanas.mohfw.gov.in/
+    checked_on: '2026-11-27'
+    quote: ''
+    note: 'UNVERIFIED in the sibling project (the page could not be read). Never shown.'

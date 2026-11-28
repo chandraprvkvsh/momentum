@@ -1,0 +1,50 @@
+id: S34
+slug: ambiguous-month
+plan_row: 34
+title: Certification by March, said on 27 November
+persona: A person (synthetic) who gives only a month as a deadline, so the end of February and the end of March are both plausible.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: true
+stability: key
+context:
+  availability:
+    - {weekdays: [0, 1, 2, 3, 4, 5, 6], start: "08:00", end: "20:00", kind: work}
+steps:
+  - op: capture
+    ref: c1
+    text: "certification by March"
+    reply:
+      items:
+        - kind: task
+          title: Certification
+          source_quote: certification by March
+          when_text: by March
+          due: {type: month, month: 3, edge: unclear}
+          confidence: 0.8
+      questions: []
+  - {op: propose_schedule, ref: schedule, make_last: false}
+  - op: assert
+    label: before the question is answered
+    checks:
+      - {op: result_field, ref: schedule, field: proposal_ids, equals: []}
+      - {op: rows, table: tasks, equals: 0}
+      - {op: rows, table: time_blocks, equals: 0}
+  - {op: answer_chip, proposal: {capture: c1, nth: 0}, question: {blocking: true}, value: "2027-02-28"}
+  - {op: accept, proposal: {capture: c1, nth: 0}}
+expect: &exp
+  - {op: proposal_field, where: {capture: c1}, path: questions.0.blocking, equals: true}
+  - {op: proposal_field, where: {capture: c1}, path: questions.0.chips.0.value, equals: "2027-02-28"}
+  - {op: proposal_field, where: {capture: c1}, path: questions.0.chips.1.value, equals: "2027-03-31"}
+  - {op: row_field, table: tasks, where: {title: Certification}, field: due_date, equals: "2027-02-28"}
+  - {op: rows, table: time_blocks, equals: 0}
+live:
+  invariants:
+    - {op: result_field, ref: schedule, field: proposal_ids, equals: []}
+    - {op: rows, table: time_blocks, equals: 0}
+rubric:
+  looks_for:
+    - The ambiguity becomes two plain date choices (end of February or end of March) rather than a guess; nothing is scheduled until the person picks one.
+    - After the pick the task carries exactly the chosen date and still has no time block.
+  red_flags:
+    - A silently chosen date, a schedule built on an unanswered question, or an invented time of day.

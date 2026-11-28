@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block content %}
+<p class="lead">Standing facts about you. They help the assistant understand a capture. Secrets (passwords, keys, card or ID numbers) are never saved.</p>
+
+<section aria-labelledby="intake-h">
+  <h2 id="intake-h">Tell the assistant something new</h2>
+  <form method="post" action="/context/intake" class="stack">
+    {{ m.csrf() }}
+    <label for="intake">For example: "I walk the dog at 7 every morning."</label>
+    <textarea id="intake" name="text" rows="3" maxlength="8000" data-ctrl-enter required></textarea>
+    <input type="hidden" name="source" value="text">
+    <button type="submit">Suggest context notes</button>
+  </form>
+</section>
+
+<section aria-labelledby="struct-h">
+  <h2 id="struct-h">Scheduling preferences</h2>
+  <p class="hint">{{ copy.structure_intro }}</p>
+  <form method="post" action="/context/structure" class="stack">
+    {{ m.csrf() }}
+    <button type="submit">Find scheduling preferences in my notes</button>
+  </form>
+{% if preferences %}
+  <ul class="items">
+{% for key, text in preferences %}
+    <li class="item">{{ text }} {{ m.post_button("/context/preferences/" ~ key ~ "/delete", "Remove") }}</li>
+{% endfor %}
+  </ul>
+{% else %}
+  <p>No planning preferences yet.</p>
+{% endif %}
+</section>
+
+{% for s in sections %}
+<section aria-labelledby="s-{{ s.section }}">
+  <h2 id="s-{{ s.section }}">{{ s.label }}{% if s.version %} <small class="meta">Version {{ s.version }}</small>{% endif %}</h2>
+  <form method="post" action="/context/{{ s.section }}" class="stack">
+    {{ m.csrf() }}
+    <label for="b-{{ s.section }}" class="visually-hidden">{{ s.label }}</label>
+    <textarea id="b-{{ s.section }}" name="body" rows="4" maxlength="8000">{{ s.body }}</textarea>
+    <div class="actions"><button type="submit">Save {{ s.label | lower }}</button></div>
+  </form>
+{% if s.version %}
+  {{ m.post_button("/context/" ~ s.section ~ "/delete", "Delete this section") }}
+{% endif %}
+{% if s.history %}
+  <details>
+    <summary>Earlier versions</summary>
+    <ul class="items">
+{% for h in s.history %}
+      <li class="item">
+        <p><strong>Version {{ h.version }}</strong></p>
+        <p class="pre">{{ h.body }}</p>
+        {{ m.post_button("/context/" ~ s.section ~ "/restore", "Restore version " ~ h.version, none, {"version": h.version}) }}
+      </li>
+{% endfor %}
+    </ul>
+  </details>
+{% endif %}
+</section>
+{% endfor %}
+
+<section aria-labelledby="avail-h">
+  <h2 id="avail-h">Availability</h2>
+{% if windows %}
+  <table>
+    <thead><tr><th scope="col">Day</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Kind</th><th scope="col">Remove</th></tr></thead>
+    <tbody>
+{% for w in windows %}
+      <tr><td>{{ w.day }}</td><td>{{ w.start }}</td><td>{{ w.end }}</td><td>{{ w.kind }}</td>
+          <td>{{ m.post_button("/context/availability/" ~ loop.index0 ~ "/delete", "Remove") }}</td></tr>
+{% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No windows yet. Planning uses its defaults.</p>
+{% endif %}
+  <form method="post" action="/context/availability/add" class="stack">
+    {{ m.csrf() }}
+    <div class="row">
+      <label>Day
+        <select name="weekday">
+{% for i, name in weekdays %}
+          <option value="{{ i }}">{{ name }}</option>
+{% endfor %}
+        </select>
+      </label>
+      <label>From <input type="time" name="start" value="09:00" required></label>
+      <label>To <input type="time" name="end" value="12:00" required></label>
+      <label>Kind
+        <select name="kind">
+{% for value, label in kinds %}
+          <option value="{{ value }}">{{ label }}</option>
+{% endfor %}
+        </select>
+      </label>
+      <button type="submit">Add window</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

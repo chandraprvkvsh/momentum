@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block content %}
+<section aria-labelledby="status-h">
+  <h2 id="status-h">Status</h2>
+  <ul class="status">
+    <li>{{ quiet_text }} Quiet hours: {{ settings.quiet_start }} to {{ settings.quiet_end }}.</li>
+    <li>Do Not Disturb: <strong>{{ dnd }}</strong>. It is recorded with each reminder; it never stops one from being sent.</li>
+    <li>Nudges used today: {{ used }} of {{ settings.nudge_budget }}. Reminders you asked for do not count.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="up-h">
+  <h2 id="up-h">Upcoming</h2>
+{% if upcoming %}
+  <ul class="items">
+{% for r in upcoming %}
+    <li class="item">
+      <p><strong>{{ r.title }}</strong> <span class="meta">{{ r.due_local | replace("T", " ") }}{% if r.snooze_count %}, snoozed {{ r.snooze_count }}{% endif %}</span></p>
+      <div class="actions">{{ m.post_button("/instances/" ~ r.id ~ "/ack", "Got it", "/reminders") }}</div>
+    </li>
+{% endfor %}
+  </ul>
+{% else %}
+  <p>No reminders in the next 14 days.</p>
+{% endif %}
+</section>
+
+<section aria-labelledby="all-h">
+  <h2 id="all-h">All reminders</h2>
+{% if reminders %}
+  <table>
+    <thead><tr><th scope="col">Title</th><th scope="col">When</th><th scope="col">Kind</th><th scope="col">State</th></tr></thead>
+    <tbody>
+{% for r in reminders %}
+      <tr><td>{{ r.title }}</td><td>{{ r.when }}{% if r.repeats %} (repeats){% endif %}</td><td>{{ r.klass }}</td><td>{{ "on" if r.active else "off" }}</td></tr>
+{% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No reminders yet.</p>
+{% endif %}
+</section>
+
+<section aria-labelledby="log-h">
+  <h2 id="log-h">Log</h2>
+{% if log %}
+  <table>
+    <thead><tr><th scope="col">Time</th><th scope="col">Title</th><th scope="col">Channel</th><th scope="col">Sent</th><th scope="col">Do Not Disturb</th><th scope="col">Late by</th></tr></thead>
+    <tbody>
+{% for n in log %}
+      <tr><td>{{ n.when }}</td><td>{{ n.title }}</td><td>{{ n.channel }}</td><td>{{ "yes" if n.delivered_ok else "no" }}</td><td>{{ n.dnd }}</td><td>{{ n.late }}</td></tr>
+{% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>Nothing has been sent yet.</p>
+{% endif %}
+</section>
+{% endblock %}

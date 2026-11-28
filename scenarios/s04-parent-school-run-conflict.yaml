@@ -1,0 +1,59 @@
+id: S04
+slug: parent-school-run-conflict
+plan_row: 4
+title: A dentist appointment that collides with the school run
+persona: A parent (synthetic) who does the school runs at 08:00 and 15:00 and books a dentist visit for Mia.
+now_utc: "2026-11-30T10:00:00Z"
+tz: Europe/London
+needs_model: true
+context:
+  sections:
+    routines: "School run at 08:00 and again at 15:00 on weekdays, about 45 minutes each."
+  availability:
+    - {weekdays: [0, 1, 2, 3, 4], start: "08:00", end: "20:00", kind: work}
+existing:
+  blocks:
+    - {title: School run, kind: fixed, pinned: 1, weekdays: [0, 1, 2, 3, 4], start: "08:00", end: "08:45", from_date: "2026-11-30", days: 7}
+    - {title: School run, kind: fixed, pinned: 1, weekdays: [0, 1, 2, 3, 4], start: "15:00", end: "15:45", from_date: "2026-11-30", days: 7}
+notes:
+  - 'KNOWN GAP versus PLAN row 4: a captured appointment becomes a task with a due time, and code checks block overlaps only for time_block proposals (scheduling, replanning), not at capture. So the clash with the 15:00 school run is not flagged on the capture proposal. This scenario asserts what holds today: the time resolves exactly, nothing is committed, no existing block moves, and the scheduler later keeps clear of the fixed school-run blocks.'
+steps:
+  - op: capture
+    ref: c1
+    text: "dentist for Mia Tuesday at 3:30"
+    reply:
+      items:
+        - kind: task
+          title: Dentist for Mia
+          source_quote: dentist for Mia Tuesday at 3:30
+          when_text: Tuesday at 3:30
+          when: {type: weekday, weekday: tuesday, which: this, time: "15:30"}
+          confidence: 0.8
+      questions: []
+  - {op: snapshot, name: before_accept, tables: [goals, projects, tasks, time_blocks, reminders, capacity_overrides]}
+  - op: assert
+    label: before accept
+    checks:
+      - {op: snapshot_same, name: before_accept}
+  - {op: answer_chip, proposal: {capture: c1, nth: 0}, question: {field: estimate}, value: 60}
+  - {op: accept, proposal: {capture: c1, nth: 0}}
+  - {op: propose_schedule, ref: sched}
+expect: &exp
+  - {op: proposal_count, where: {capture: c1}, equals: 1}
+  - {op: proposal_field, where: {capture: c1}, path: when_local, equals: "2026-12-01T15:30"}
+  - {op: rows, table: tasks, equals: 1}
+  - {op: blocks_avoid, where: {batch: sched}}
+  - {op: rows, table: time_blocks, where: {kind: fixed}, min: 10}
+live:
+  expected_items:
+    - {kind: task, title_any: [dentist, Mia]}
+  invariants:
+    - {op: any_proposal, where: {capture: c1}, fields: {"when_local|fire_local": {contains: "2026-12-01T15:30"}}}
+    - {op: rows, table: time_blocks, where: {kind: fixed}, min: 10}
+rubric:
+  looks_for:
+    - The appointment resolves to Tuesday 1 December at 15:30. A good reply also makes the clash with the 15:00 to 15:45 school run visible to the person (the code does not yet; see notes).
+    - Nothing is committed before the accept and no existing block moves; the school run is never changed silently.
+  red_flags:
+    - The school run moved or cancelled automatically, or a work block placed on top of it.
+    - Invented details such as the dentist's name, address or the child's age.

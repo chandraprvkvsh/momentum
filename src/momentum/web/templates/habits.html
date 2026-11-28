@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block content %}
+<p class="lead">{{ copy.habits_intro }}</p>
+{% if habits %}
+<ul class="items">
+{% for h in habits %}
+  <li class="item">
+    <h2>{{ h.title }}</h2>
+    <p class="meta">{{ h.cadence }}</p>
+    <p>{{ h.this_week }}</p>
+    <p class="meta">{{ h.last_week }}</p>
+{% if h.can_offer %}
+    <p>The last two days were not marked done. A smaller version may be easier to keep.</p>
+    {{ m.post_button("/habits/" ~ h.task_id ~ "/offer", "Make it smaller") }}
+{% elif h.waiting %}
+    <p class="hint">A smaller version of one item is waiting on the Capture page.</p>
+{% endif %}
+  </li>
+{% endfor %}
+</ul>
+{% else %}
+<p>No repeating items yet. Capture something like "walk every morning at 7" and accept it to see it here.</p>
+{% endif %}
+{% endblock %}

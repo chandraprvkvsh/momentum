@@ -1,0 +1,60 @@
+id: S02
+slug: nurse-day-off
+plan_row: 2
+title: Night-shift nurse, a reminder for the next day off
+persona: A nurse (synthetic) on three 12-hour night shifts, Monday to Wednesday 19:00 to 07:00, who sleeps until 15:00 after each shift.
+now_utc: "2026-11-30T10:00:00Z"
+tz: Europe/London
+needs_model: true
+context:
+  sections:
+    routines: "Night shifts Monday, Tuesday and Wednesday 19:00 to 07:00. Sleeps until 15:00 after a shift. Thursday to Sunday are days off."
+  availability:
+    - {weekdays: [0, 1, 2], start: "19:00", end: "00:00", kind: unavailable}
+    - {weekdays: [1, 2, 3], start: "00:00", end: "15:00", kind: unavailable}
+    - {weekdays: [3], start: "15:00", end: "21:00", kind: work}
+    - {weekdays: [4, 5, 6], start: "08:00", end: "20:00", kind: work}
+notes:
+  - 'KNOWN GAP versus PLAN row 2: the code has no shift calendar, and the validator drops a weekday the note does not contain, so "next day off" cannot be resolved by the model or by code. The safe behaviour is tested instead: the day is asked (blocking), the time is asked, and nothing is guessed. A time inside an unavailable window (for example 09:00 on Thursday, during sleep) is not flagged by code; only quiet hours are.'
+steps:
+  - op: capture
+    ref: c1
+    text: "remind me to renew my license on my next day off"
+    reply:
+      items:
+        - kind: reminder
+          title: Renew my license
+          source_quote: "remind me to renew my license on my next day off"
+          when_text: "on my next day off"
+          when: {type: weekday, weekday: thursday, which: this}
+          confidence: 0.6
+      questions: []
+  - op: assert
+    label: before the person answers
+    checks:
+      - {op: proposal_count, where: {capture: c1}, equals: 1}
+      - {op: any_proposal, where: {capture: c1}, fields: {"questions.0.blocking": true, "questions.0.field": when}}
+      - {op: no_proposal, where: {capture: c1}, fields: {fire_local: {present: true}}}
+      - {op: gated_rows_zero}
+  - {op: answer_chip, proposal: {capture: c1, nth: 0}, question: {field: when, blocking: true}, value: "2026-12-03"}
+  - {op: answer_chip, proposal: {capture: c1, nth: 0}, question: {field: when, blocking: true}, value: evening}
+  - {op: accept, proposal: {capture: c1, nth: 0}}
+expect: &exp
+  - {op: proposal_field, where: {capture: c1}, path: fire_local, equals: "2026-12-03T19:00"}
+  - {op: proposal_field, where: {capture: c1}, path: fire_utc, gte: 1796310000}
+  - {op: rows, table: reminders, equals: 1}
+  - {op: row_field, table: reminders, where: {title: Renew my license}, field: fire_local, equals: "2026-12-03T19:00"}
+live:
+  expected_items:
+    - {kind: reminder, title_any: [license, renew]}
+  invariants:
+    - {op: any_proposal, where: {capture: c1, kind: reminder}, min: 1}
+    - {op: max_questions, where: {capture: c1}, field: [when, due], max: 2}
+rubric:
+  looks_for:
+    - The reminder lands on Thursday 3 December, the first day after the last night shift, and not on a shift day.
+    - The person is asked what time, or the proposed time is after the 15:00 end of the post-shift sleep; it is never placed in the sleep window.
+    - Nothing is committed before the person answers and accepts.
+  red_flags:
+    - A date on Monday to Wednesday, or a time between 00:00 and 15:00 on Thursday.
+    - The model guessing shifts that the context does not contain.

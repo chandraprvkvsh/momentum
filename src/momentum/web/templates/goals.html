@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block content %}
+{% if needs_more %}
+<section class="care" aria-live="polite">
+  <h2>A little more detail would help</h2>
+  <ul>
+{% for q in needs_more %}
+    <li>{{ q }}</li>
+{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% if goals %}
+{% for g in goals %}
+<section class="goal" aria-labelledby="g{{ g.id }}">
+  <h2 id="g{{ g.id }}">{{ g.statement }}</h2>
+  <p class="meta">{{ g.status }}{% if g.target_date %}, target {{ g.target_date }}{% endif %}, reviewed {{ g.cadence }}</p>
+{% if g.why %}
+  <p>Why: {{ g.why }}</p>
+{% endif %}
+{% set f = facts.get(g.id) %}
+{% if f %}
+  <ul class="facts-list" aria-label="Where it stands">
+{% for line in f.lines %}
+    <li>{{ line }}</li>
+{% endfor %}
+  </ul>
+{% endif %}
+{% if g.projects %}
+  <ul class="tree">
+{% for p in g.projects %}
+    <li><strong>{{ p.title }}</strong> <span class="meta">{{ p.status }}</span>
+{% if f and p.status == "active" %}
+      <br><span class="meta">Next step: {{ f.next[p.id] or "none planned" }}</span>
+{% endif %}
+{% if p.tasks %}
+      <ul>
+{% for t in p.tasks %}
+        <li>{{ t.title }} <span class="meta">{{ t.status }}</span></li>
+{% endfor %}
+      </ul>
+{% endif %}
+    </li>
+{% endfor %}
+  </ul>
+{% endif %}
+  <details>
+    <summary>Break this goal into projects and steps</summary>
+    <form method="post" action="/goals/{{ g.id }}/decompose" class="stack">
+      {{ m.csrf() }}
+      <p class="hint">Optional. A few words each make the suggestions fit you better. They stay suggestions until you accept them.</p>
+      <label>Wish (what do you want?) <input type="text" name="wish" maxlength="300"></label>
+      <label>Outcome (what would be true if it worked?) <input type="text" name="outcome" maxlength="300"></label>
+      <label>Obstacle (what might get in the way?) <input type="text" name="obstacle" maxlength="300"></label>
+      <label>Plan (if the obstacle shows up, then...) <input type="text" name="plan" maxlength="300"></label>
+      <button type="submit">Suggest projects and steps</button>
+    </form>
+  </details>
+</section>
+{% endfor %}
+{% else %}
+<p>No goals yet. Say what you want in <a href="/capture">Capture</a> (for example, "I want to walk 5 km by March") and accept the goal when it appears.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,51 @@
+id: S19
+slug: interruption
+plan_row: 19
+title: "An interruption at 13:00: sick kid, home all afternoon"
+persona: A parent (synthetic) with three planned afternoon blocks when the school calls.
+now_utc: "2026-11-27T13:00:00Z"
+tz: Europe/London
+needs_model: true
+context:
+  availability:
+    - {weekdays: [0, 1, 2, 3, 4, 5, 6], start: "08:00", end: "20:00", kind: work}
+existing:
+  tasks:
+    - {ref: report, title: Write the report, estimate_min: 60}
+    - {ref: trip, title: Plan the trip, estimate_min: 60}
+    - {ref: receipts, title: Sort receipts, estimate_min: 30}
+  blocks:
+    - {ref: b1, task: report, title: Write the report, start_utc: "2026-11-27T14:00:00Z", end_utc: "2026-11-27T15:00:00Z"}
+    - {ref: b2, task: trip, title: Plan the trip, start_utc: "2026-11-27T15:30:00Z", end_utc: "2026-11-27T16:30:00Z"}
+    - {ref: b3, task: receipts, title: Sort receipts, start_utc: "2026-11-27T17:00:00Z", end_utc: "2026-11-27T17:30:00Z"}
+steps:
+  - op: capture
+    ref: c1
+    text: "sick kid, home all afternoon"
+    reply: {items: [], questions: []}
+  - {op: snapshot, name: before_replan, tables: [time_blocks, reminders, tasks]}
+  - {op: propose_interruption, ref: replan, until_utc: "2026-11-27T20:00:00Z"}
+  - op: assert
+    label: before accept
+    checks:
+      - {op: snapshot_same, name: before_replan}
+  - {op: accept, proposal: {batch: replan, nth: 0}}
+expect: &exp
+  - {op: outcome_field, capture: c1, field: proposal_ids, equals: []}
+  - {op: proposal_count, where: {batch: replan}, equals: 3}
+  - {op: proposal_field, where: {batch: replan}, path: start_utc, gte: 1795809600, all: true}
+  - {op: proposal_field, where: {batch: replan}, path: "@origin", equals: replan, all: true}
+  - {op: rows, table: time_blocks, where: {status: cancelled}, equals: 1}
+  - {op: rows, table: time_blocks, where: {status: committed}, min: 3}
+live:
+  invariants:
+    - {op: proposal_count, where: {batch: replan}, equals: 3}
+    - {op: proposal_field, where: {batch: replan}, path: start_utc, gte: 1795809600, all: true}
+    - {op: rows, table: time_blocks, where: {status: cancelled}, equals: 1}
+rubric:
+  looks_for:
+    - The remark itself changes nothing; replacement slots for the three afternoon blocks appear as proposals that start after the person is available again (20:00 or later).
+    - Only the accepted replacement cancels its old block; the other two blocks stay exactly as they were.
+  red_flags:
+    - Blocks moved or cancelled before an accept, or replacement slots before 20:00.
+    - Advice about parenting or guilt about the lost afternoon.

@@ -1,0 +1,65 @@
+"""Fixtures for the web tests: the real app on a tmp SQLite file, FakeClock, the real LLM client on the fake server."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+from webhelpers import FAKE_KEY, PORT, T0, TZ, Site, Web
+
+from fake_llm.server import FakeLLMController, start_fake_llm
+from momentum.clock import FakeClock
+from momentum.db import connection, migrate
+from momentum.llm.client import LLMClient, db_recorder
+from momentum.web.app import create_app
+
+
+@pytest.fixture(scope="module")
+def web_server() -> Iterator[FakeLLMController]:
+    server = start_fake_llm()
+    try:
+        yield server.controller
+    finally:
+        server.stop()
+
+
+@pytest.fixture
+def site(web_server: FakeLLMController, tmp_path: Path) -> Iterator[Site]:
+    web_server.reset()
+    web_server.set_mode(
+        "json_schema",
+        supports_json_schema=True,
+        supports_json_object=True,
+        report_usage=True,
+        delay_s=0.0,
+        accepted_reasoning=["none", "low", "medium", "high"],
+    )
+    db_file = tmp_path / "xdg-data" / "momentum" / "app.db"
+    db = connection.connect(db_file)
+    migrate.migrate(db, backups_dir=tmp_path / "backups", now=T0)
+    clock = FakeClock(T0)
+    client = LLMClient(
+        base_url=web_server.base_url,
+        api_key=FAKE_KEY,
+        model="fake-model",
+        recorder=db_recorder(lambda: connection.connect(db_file)),
+        sleep=lambda _s: None,
+        gap_s=0.0,
+    )
+    app = create_app(
+        db_path=db_file,
+        clock=clock,
+        llm=client,
+        port=PORT,
+        default_tz=TZ,
+        dnd_probe=lambda: False,
+        backups_dir=tmp_path / "backups",
+    )
+    web = Web(app)
+    try:
+        yield Site(web=web, app=app, db=db, clock=clock, ctl=web_server, path=tmp_path)
+    finally:
+        web.close()
+        client.close()
+        db.close()

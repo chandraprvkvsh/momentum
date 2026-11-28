@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block content %}
+<form method="post" action="/capture" class="stack">
+  {{ m.csrf() }}
+  <label for="text">What is on your mind?</label>
+  <textarea id="text" name="text" rows="6" maxlength="8000" data-ctrl-enter required></textarea>
+  <div class="row">
+    <label>Source
+      <select name="source">
+        <option value="text">Typed</option>
+        <option value="voice">Dictated</option>
+        <option value="review">From a review</option>
+      </select>
+    </label>
+    <button type="submit">Capture</button>
+    <span class="hint">Ctrl+Enter also captures.</span>
+  </div>
+</form>
+{% include "_voice.html" %}
+<p><a href="/capture/manual">Add a task manually</a></p>
+
+{% if notices %}
+<section aria-label="Notes about this capture">
+  <ul class="flags">
+{% for n in notices %}
+    <li>{{ n }}</li>
+{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section aria-live="polite" aria-labelledby="open-h">
+  <h2 id="open-h">Waiting for your decision</h2>
+{% if batches %}
+{% for b in batches %}
+  <h3 class="batch-h">{% if b.batch_id == highlight %}New from your last action{% else %}Open set{% endif %}</h3>
+  {{ m.cards(b, here) }}
+{% endfor %}
+{% else %}
+  <p>Nothing is waiting. New items from a capture appear here as proposals.</p>
+{% endif %}
+</section>
+
+{% if saved %}
+<section aria-labelledby="saved-h">
+  <h2 id="saved-h">Saved but not structured</h2>
+  <ul class="items">
+{% for s in saved %}
+    <li class="item">
+      <p>{{ s.text }}</p>
+      <div class="actions">
+        {{ m.post_button("/capture/" ~ s.id ~ "/retry", "Try again") }}
+        <a class="button" href="/capture/manual?capture={{ s.id }}">Add manually</a>
+      </div>
+    </li>
+{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

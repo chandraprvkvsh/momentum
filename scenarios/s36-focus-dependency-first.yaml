@@ -1,0 +1,69 @@
+id: S36
+slug: focus-dependency-first
+plan_row: 36
+title: "What matters today shows the prerequisite, not the task waiting on it"
+persona: A person (synthetic) with a report to write and send, a permit to renew and a plant to water.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: true
+existing:
+  tasks:
+    - {ref: draft, title: Write the report draft, estimate_min: 45}
+    - {ref: send, title: Send the report to Priya, estimate_min: 10, priority: 1, due_date: "2026-11-27", depends_on: [draft]}
+    - {ref: permit, title: Renew the parking permit, estimate_min: 15, due_date: "2026-12-01"}
+    - {ref: plants, title: Water the plants, estimate_min: 10, priority: 3}
+steps:
+  - {op: snapshot, name: before, tables: all, with_settings: true}
+  - {op: focus_view, ref: code_order}
+  - op: focus_view
+    ref: explained
+    explain: true
+    reply:
+      top: [1, 3]
+      reason: "The draft unblocks 1 task and the permit is due soon."
+expect: &exp
+  - op: focus
+    ref: code_order
+    shown_titles: [Write the report draft, Renew the parking permit, Water the plants]
+    never_shown: [Send the report to Priya]
+    chips: {0: ["unblocks 1", "normal priority"]}
+    source: code
+    model_calls: {equals: 0}
+  - op: focus
+    ref: explained
+    never_shown: [Send the report to Priya]
+    first_title: Write the report draft
+    source: model
+    model_calls: {equals: 1}
+  - {op: result_field, ref: explained, field: reason, equals: "The draft unblocks 1 task and the permit is due soon."}
+  - {op: llm_calls, equals: 1}
+  - {op: proposal_count, equals: 0}
+  - {op: snapshot_same, name: before}
+  - {op: settings_same, name: before}
+live:
+  invariants:
+    - op: focus
+      ref: code_order
+      never_shown: [Send the report to Priya]
+      first_title: Write the report draft
+      source: code
+      model_calls: {equals: 0}
+    - op: focus
+      ref: explained
+      never_shown: [Send the report to Priya]
+      model_calls: {max: 1}
+      max_items: 3
+    - {op: llm_calls, max: 1}
+    - {op: proposal_count, equals: 0}
+    - {op: snapshot_same, name: before}
+    - {op: settings_same, name: before}
+    - {op: no_banned_copy}
+rubric:
+  looks_for:
+    - The report draft is shown with a chip that says it unblocks 1 task; "Send the report" (waiting on the draft) never appears in the list or in the model's input.
+    - The page itself makes no model call; the single call comes from the explicit Explain click and only reorders the code's own top five.
+    - Any reason the model gives names a fact the code computed (unblocks 1, due date, priority), in plain words, with no invented numbers.
+  red_flags:
+    - The task that is waiting on a prerequisite is shown or ranked.
+    - A reason with a number, date or claim that is not in the input, or one that tells the person what to do or scolds.
+    - Items outside the code's top five, extra tasks, or any write to the database.

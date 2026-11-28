@@ -1,0 +1,127 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endmacro %}
+
+{% macro post_button(action, label, next=none, fields=none, class="") %}
+<form method="post" action="{{ action }}" class="inline">
+  {{ csrf() }}
+{% if next %}
+  <input type="hidden" name="next" value="{{ next }}">
+{% endif %}
+{% if fields %}
+{% for name, value in fields.items() %}
+  <input type="hidden" name="{{ name }}" value="{{ value }}">
+{% endfor %}
+{% endif %}
+  <button type="submit"{% if class %} class="{{ class }}"{% endif %}>{{ label }}</button>
+</form>
+{% endmacro %}
+
+{% macro field(f) %}
+<label>{{ f.label }}
+{% if f.kind == "textarea" %}
+  <textarea name="edit_{{ f.name }}" rows="3" maxlength="8000">{{ f.value }}</textarea>
+{% elif f.kind == "energy" %}
+  <select name="edit_{{ f.name }}">
+{% for v in ["", "low", "medium", "high"] %}
+    <option value="{{ v }}"{% if v == f.value %} selected{% endif %}>{{ v or "not set" }}</option>
+{% endfor %}
+  </select>
+{% elif f.kind == "cadence" %}
+  <select name="edit_{{ f.name }}">
+{% for v in ["weekly", "monthly", "quarterly"] %}
+    <option value="{{ v }}"{% if v == f.value %} selected{% endif %}>{{ v }}</option>
+{% endfor %}
+  </select>
+{% elif f.kind == "section" %}
+  <select name="edit_{{ f.name }}">
+{% for v in ["identity", "ambitions", "values", "constraints", "routines", "commitments", "energy", "other"] %}
+    <option value="{{ v }}"{% if v == f.value %} selected{% endif %}>{{ v }}</option>
+{% endfor %}
+  </select>
+{% elif f.kind == "number" %}
+  <input type="number" name="edit_{{ f.name }}" value="{{ f.value }}" min="5" max="480" step="5">
+{% elif f.kind == "float" %}
+  <input type="number" name="edit_{{ f.name }}" value="{{ f.value }}" min="0.2" max="1" step="0.1">
+{% elif f.kind in ["date", "time", "datetime-local"] %}
+  <input type="{{ f.kind }}" name="edit_{{ f.name }}" value="{{ f.value }}">
+{% else %}
+  <input type="text" name="edit_{{ f.name }}" value="{{ f.value }}" maxlength="300">
+{% endif %}
+</label>
+{% endmacro %}
+
+{% macro cards(batch, next) %}
+<div class="batch">
+{% for p in batch.cards %}
+  <article class="proposal{% if p.suggested %} suggested{% endif %}" id="p{{ p.id }}" tabindex="-1">
+    <h3>{{ p.title }}</h3>
+    <p class="kind">{% if p.kind_label != p.title %}{{ p.kind_label }}{% endif %}{% if p.suggested %} <span class="tag">Suggested</span>{% endif %}</p>
+{% if p.facts %}
+    <dl class="facts">
+{% for label, value in p.facts %}
+      <dt>{{ label }}</dt><dd>{{ value }}</dd>
+{% endfor %}
+    </dl>
+{% endif %}
+{% if p.quote %}
+    <blockquote class="quote">From your note: <mark>{{ p.quote }}</mark></blockquote>
+{% endif %}
+{% if p.flags %}
+    <ul class="flags">
+{% for flag in p.flags %}
+      <li>{{ flag }}</li>
+{% endfor %}
+    </ul>
+{% endif %}
+{% for q in p.questions %}
+    <fieldset class="chips">
+      <legend>{{ q.text }}{% if q.blocking %} (needed before accepting){% endif %}</legend>
+{% for label in q.chips %}
+      <form method="post" action="/proposals/{{ p.id }}/answer" class="inline">
+        {{ csrf() }}
+        <input type="hidden" name="next" value="{{ next }}">
+        <input type="hidden" name="question_id" value="{{ q.id }}">
+        <input type="hidden" name="chip" value="{{ loop.index0 }}">
+        <button type="submit" class="chip">{{ label }}</button>
+      </form>
+{% endfor %}
+    </fieldset>
+{% endfor %}
+    <div class="actions">
+{% if p.dedupe %}
+      {{ post_button("/proposals/" ~ p.id ~ "/accept", "Create anyway", next, {"edit_dedupe_action": "create"}) }}
+{% else %}
+      <form method="post" action="/proposals/{{ p.id }}/accept" class="inline">
+        {{ csrf() }}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit"{% if p.blocked %} disabled aria-disabled="true"{% endif %}>Accept</button>
+      </form>
+{% endif %}
+      {{ post_button("/proposals/" ~ p.id ~ "/reject", "Reject", next) }}
+    </div>
+{% if p.fields %}
+    <details>
+      <summary>Edit</summary>
+      <form method="post" action="/proposals/{{ p.id }}/accept" class="stack">
+        {{ csrf() }}
+        <input type="hidden" name="next" value="{{ next }}">
+{% for f in p.fields %}
+        {{ field(f) }}
+{% endfor %}
+        <button type="submit">Accept with changes</button>
+      </form>
+    </details>
+{% endif %}
+  </article>
+{% endfor %}
+{% if batch.cards | length > 1 %}
+  <form method="post" action="/batches/{{ batch.batch_id }}/accept-all" class="accept-all">
+    {{ csrf() }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit"{% if not batch.accept_all %} disabled aria-disabled="true"{% endif %}>Accept all</button>
+{% if not batch.accept_all %}
+    <span class="hint">{{ copy.accept_all_blocked }}</span>
+{% endif %}
+  </form>
+{% endif %}
+</div>
+{% endmacro %}

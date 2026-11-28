@@ -1,0 +1,66 @@
+{% import "_macros.html" as m with context %}
+{% macro section(bn, here, show_empty=false) %}
+{% if bn.cards or show_empty %}
+<section aria-labelledby="bn-h" id="bottlenecks">
+  <h2 id="bn-h">Bottlenecks</h2>
+{% if bn.cards %}
+  <p class="hint">The app found these from your own plan. Nothing changes unless you accept a proposal.</p>
+  <ul class="items">
+{% for b in bn.cards %}
+    <li class="item">
+      <p><strong>{{ b.label }}</strong>{% if b.titles %}: {{ b.titles | join(", ") }}{% endif %}</p>
+      <p>{{ b.text }}</p>
+{% if b.phrased %}
+      <p class="hint">Phrased by the assistant. The numbers come from your own data.</p>
+{% endif %}
+      <details>
+        <summary>Evidence</summary>
+        <dl class="facts">
+{% for label, value in b.rows %}
+          <dt>{{ label }}</dt><dd>{{ value }}</dd>
+{% endfor %}
+        </dl>
+      </details>
+{% if b.actions %}
+      <form method="post" action="/bottlenecks/proposal" class="inline">
+        {{ m.csrf() }}
+        <input type="hidden" name="key" value="{{ b.key }}">
+        <input type="hidden" name="next" value="{{ here }}">
+{% if b.actions | length == 1 %}
+        <input type="hidden" name="action" value="{{ b.actions[0][0] }}">
+        <button type="submit">Create proposal: {{ b.actions[0][1] }}</button>
+{% else %}
+        <label>Option
+          <select name="action">
+{% for value, label in b.actions %}
+            <option value="{{ value }}">{{ label }}</option>
+{% endfor %}
+          </select>
+        </label>
+        <button type="submit">Create proposal</button>
+{% endif %}
+      </form>
+{% else %}
+      <p class="hint">Edit the dependency to fix this. No proposal is needed.</p>
+{% endif %}
+    </li>
+{% endfor %}
+  </ul>
+  <div class="actions">
+    <form method="post" action="/bottlenecks/explain" class="inline">
+      {{ m.csrf() }}
+      <input type="hidden" name="next" value="{{ here }}">
+      <input type="hidden" name="limit" value="{{ bn.limit }}">
+      <button type="submit">Explain these</button>
+    </form>
+{% if bn.total > bn.shown %}
+    <a href="/review#bottlenecks">See all {{ bn.total }} on the Review page</a>
+{% endif %}
+  </div>
+  <p class="hint">Explain asks the assistant for the wording only. A proposal is only made when you click it.</p>
+{% else %}
+  <p>Nothing stands out right now.</p>
+{% endif %}
+</section>
+{% endif %}
+{% endmacro %}

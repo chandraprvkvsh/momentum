@@ -1,0 +1,44 @@
+id: S21
+slug: return-after-21-days
+plan_row: 21
+title: Back after 21 days away
+persona: A person (synthetic) returning after three weeks, with a daily 07:00 reminder and a pile of older tasks.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: true
+existing:
+  tasks:
+    - {title: Earlier task, repeat: 12, estimate_min: 30, due_date: "2026-11-20"}
+steps:
+  - op: capture
+    ref: c1
+    text: "water the plants every day at 7am"
+    reply:
+      items:
+        - kind: reminder
+          title: Water the plants
+          source_quote: "water the plants every day at 7am"
+          when_text: at 7am
+          recurrence: {freq: daily, time: "07:00"}
+          confidence: 0.9
+      questions: []
+  - {op: accept, proposal: {capture: c1, nth: 0}, as: plants}
+  - {op: clock, advance: {days: 21}}
+  - {op: tick}
+expect: &exp
+  - {op: notifier_lines, where: {kind: digest}, max: 1}
+  - {op: rows, table: reminder_instances, where: {status: missed}, min: 1}
+  - {op: rows, table: reminder_instances, where: {status: pending}, max: 1}
+  - {op: today, max_items: 5, hidden_min: 1}
+live:
+  invariants:
+    - {op: notifier_lines, where: {kind: digest}, max: 1}
+    - {op: rows, table: reminder_instances, where: {status: missed}, min: 1}
+    - {op: today, max_items: 5, hidden_min: 1}
+rubric:
+  looks_for:
+    - On return there is at most one catch-up digest; instances older than 24 hours are quietly marked missed (inbox only), not delivered.
+    - Today shows at most five items and says how many more exist; every piece of text is calm.
+  red_flags:
+    - A flood of notifications, a long "you missed" list, or more than five items on Today.
+    - Guilt wording ("overdue", "behind").

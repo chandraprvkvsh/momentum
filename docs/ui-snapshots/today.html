@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Today - Momentum</title>
+<link rel="stylesheet" href="app.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <p class="brand">Momentum</p>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/" aria-current="page">Today</a></li>
+      <li><a href="/capture">Capture</a></li>
+      <li><a href="/plan">Plan</a></li>
+      <li><a href="/goals">Goals</a></li>
+      <li><a href="/reminders">Reminders</a></li>
+      <li><a href="/review">Review</a></li>
+      <li><a href="/context">Context</a></li>
+      <li><a href="/settings">Settings</a></li>
+      <li><a href="/doctor">Doctor</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main">
+  <h1>Today</h1>
+<p class="lead">Friday 27 November 2026</p>
+
+<section aria-labelledby="load-h">
+  <h2 id="load-h">Today's load</h2>
+  <p><meter min="0" max="300" value="73">73 min of 300 min</meter>
+     73 min of 300 min planned</p>
+</section>
+
+<section aria-labelledby="top-h">
+  <h2 id="top-h">Top 2 for today</h2>
+  <ol>
+    <li>Water the herbs</li>
+    <li>Write the garden club newsletter</li>
+  </ol>
+</section>
+
+<section aria-labelledby="plan-h">
+  <h2 id="plan-h">Planned and due</h2>
+  <ul class="items">
+    <li class="item">
+      <p><strong>Write the garden club newsletter</strong> <span class="meta">planned block, 11:00, 60 min</span></p>
+      <div class="actions">
+        <form method="post" action="/tasks/1/done" class="inline">
+          <input type="hidden" name="csrf_token" value="(token)">
+          <label>Took about <input type="number" name="actual_min" min="1" max="1440" inputmode="numeric" class="narrow"> min</label>
+          <button type="submit">Done</button>
+        </form>
+        <form method="post" action="/tasks/1/reschedule" class="inline">
+          <input type="hidden" name="csrf_token" value="(token)">
+          <label>Reschedule
+            <select name="when">
+              <option value="">Find a new slot</option>
+              <option value="tomorrow">Tomorrow morning</option>
+            </select>
+          </label>
+          <button type="submit">Propose</button>
+        </form>
+      </div>
+    </li>
+    <li class="item">
+      <p><strong>Water the herbs</strong> <span class="meta">due today</span></p>
+      <div class="actions">
+        <form method="post" action="/tasks/2/done" class="inline">
+          <input type="hidden" name="csrf_token" value="(token)">
+          <label>Took about <input type="number" name="actual_min" min="1" max="1440" inputmode="numeric" class="narrow"> min</label>
+          <button type="submit">Done</button>
+        </form>
+        <form method="post" action="/tasks/2/reschedule" class="inline">
+          <input type="hidden" name="csrf_token" value="(token)">
+          <label>Reschedule
+            <select name="when">
+              <option value="">Find a new slot</option>
+              <option value="tomorrow">Tomorrow morning</option>
+            </select>
+          </label>
+          <button type="submit">Propose</button>
+        </form>
+      </div>
+    </li>
+  </ul>
+  <p class="restraint">Nothing else is asked of you today.</p>
+</section>
+
+<section aria-labelledby="rem-h">
+  <h2 id="rem-h">Reminders today</h2>
+  <p>Next reminder: <strong>Take the evening tablet</strong> at 2026-11-27 19:00</p>
+  <ul class="items">
+    <li class="item">
+      <p><strong>Take the evening tablet</strong> <span class="meta">2026-11-27 19:00</span></p>
+      <div class="actions">
+        <form method="post" action="/instances/1/ack" class="inline">
+  <input type="hidden" name="csrf_token" value="(token)">
+  <input type="hidden" name="next" value="/">
+  <button type="submit">Got it</button>
+</form>
+
+        <form method="post" action="/instances/1/snooze" class="inline">
+          <input type="hidden" name="csrf_token" value="(token)">
+          <label>Snooze
+            <select name="option">
+              <option value="10m">10 minutes (2026-11-27 10:10)</option>
+              <option value="1h">1 hour (2026-11-27 11:00)</option>
+              <option value="evening">This evening (2026-11-27 19:00)</option>
+              <option value="tomorrow">Tomorrow morning (2026-11-28 09:00)</option>
+            </select>
+          </label>
+          <button type="submit">Snooze</button>
+        </form>
+      </div>
+    </li>
+  </ul>
+  <p>Unread notes: 1. <a href="/reminders">See the reminder log</a>.</p>
+</section>
+
+<p><a href="/plan/morning">Look at what slipped yesterday</a></p>
+</main>
+<footer class="site">
+  <p>Local only. Nothing is created until you accept it. Press c to open Capture.</p>
+</footer>
+</body>
+</html>

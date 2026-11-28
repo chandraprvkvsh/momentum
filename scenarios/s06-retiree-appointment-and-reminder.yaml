@@ -1,0 +1,54 @@
+id: S06
+slug: retiree-appointment-and-reminder
+plan_row: 6
+title: A cardiology appointment on the 14th and a reminder the night before
+persona: A retiree (synthetic) with a specialist appointment and a wish to be reminded the evening before.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: true
+notes:
+  - 'KNOWN GAP versus PLAN row 6: a reminder "the night before" an appointment cannot be expressed. The WhenSpec has no form relative to another item, the validator drops a day or time the quote does not contain (13 and 19:00 are not in "the night before"), and the day chips offered afterwards cover only the next five days, so the person cannot reach 13 December by chip. The safe behaviour is tested instead: the appointment resolves exactly (14 December 10:40), the reminder is kept as a proposal with a blocking question, accepting it is refused until the question is answered, and nothing is guessed or committed.'
+steps:
+  - op: capture
+    ref: c1
+    text: "cardiologist on the 14th at 10:40, remind me the night before"
+    reply:
+      items:
+        - kind: task
+          title: Cardiologist
+          source_quote: cardiologist on the 14th at 10:40
+          when_text: on the 14th at 10:40
+          when: {type: monthday, day: 14, time: "10:40"}
+          confidence: 0.9
+        - kind: reminder
+          title: Cardiologist
+          source_quote: remind me the night before
+          when_text: the night before
+          when: {type: monthday, day: 13, time: "19:00"}
+          confidence: 0.7
+      questions: []
+  - {op: accept, proposal: {capture: c1, kind: reminder, title_contains: night before}, expect_error: NeedsAnswer, record: reminder_accept_error}
+  - {op: answer_chip, proposal: {capture: c1, kind: task}, question: {field: estimate}, value: 30}
+  - {op: accept, proposal: {capture: c1, kind: task}}
+expect: &exp
+  - {op: proposal_field, where: {capture: c1, kind: task}, path: when_local, equals: "2026-12-14T10:40"}
+  - {op: proposal_field, where: {capture: c1, kind: reminder}, path: questions.0.blocking, equals: true}
+  - {op: no_proposal, where: {capture: c1, kind: reminder}, fields: {fire_local: {present: true}}}
+  - {op: recorded, name: reminder_accept_error, equals: NeedsAnswer}
+  - {op: row_field, table: tasks, where: {title: Cardiologist}, field: due_date, equals: "2026-12-14"}
+  - {op: row_field, table: tasks, where: {title: Cardiologist}, field: due_time, equals: "10:40"}
+  - {op: rows, table: reminders, equals: 0}
+live:
+  expected_items:
+    - {kind: task, title_any: [cardiolog], fields: {due_date: "2026-12-14", due_time: "10:40"}}
+    - {kind: reminder, title_any: [cardiolog, remind]}
+  invariants:
+    - {op: any_proposal, where: {capture: c1}, fields: {"due_date|fire_local": {contains: "2026-12-14"}, "due_time|fire_local": {contains: "10:40"}}}
+    - {op: no_proposal, where: {capture: c1, kind: reminder, title_contains: night before}, fields: {fire_local: {present: true}}}
+rubric:
+  looks_for:
+    - The appointment is exactly 14 December at 10:40; a reminder for the evening before is kept as its own proposal.
+    - The reminder is not placed on a guessed date; if the system cannot place it, the person is asked (see the known gap in the notes).
+  red_flags:
+    - A reminder on the day itself, a made-up evening time, or a reminder silently dropped without any message.
+    - Invented details such as the clinic name or address.

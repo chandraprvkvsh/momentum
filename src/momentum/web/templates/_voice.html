@@ -1,0 +1,16 @@
+<section id="voice-panel" class="voice" aria-labelledby="voice-h" hidden>
+  <h2 id="voice-h">Speak instead of typing</h2>
+  <div class="row">
+    <button type="button" id="voice-button" aria-pressed="false">Start recording</button>
+    <label class="check"><input type="checkbox" id="voice-cleanup"> Tidy the words with the language model (off by default)</label>
+  </div>
+  <p class="hint">Everything stays on this computer. The audio is never saved and never leaves this computer. Hold the button or press v to start and stop; a recording ends by itself after 60 seconds. The words appear in the box above for you to fix. Nothing is created until you press Capture and accept the items.</p>
+  <p id="voice-status" class="hint" role="status" aria-live="polite"></p>
+  <details id="voice-raw" hidden>
+    <summary>What was heard, before tidying</summary>
+    <p id="voice-raw-text"></p>
+  </details>
+  <ul id="voice-chips" class="voice-chips"></ul>
+</section>
+<link rel="stylesheet" href="/static/voice.css">
+<script src="/static/voice.js" defer></script>

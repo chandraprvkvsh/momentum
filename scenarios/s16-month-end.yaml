@@ -1,0 +1,39 @@
+id: S16
+slug: month-end
+plan_row: 16
+title: Pay rent on the last day of each month
+persona: A renter (synthetic) who wants a reminder on the last day of every month, including February.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: true
+steps:
+  - op: capture
+    ref: c1
+    text: "pay rent on the last day of each month"
+    reply:
+      items:
+        - kind: task
+          title: Pay rent
+          source_quote: "pay rent on the last day of each month"
+          recurrence: {freq: monthly, bymonthday: -1}
+          confidence: 0.9
+      questions: []
+  - {op: accept, proposal: {capture: c1, nth: 0}}
+expect: &exp
+  - {op: proposal_field, where: {capture: c1}, path: recurrence.rrule, equals: "FREQ=MONTHLY;BYMONTHDAY=-1"}
+  - {op: proposal_field, where: {capture: c1}, path: recurrence.warnings, equals: []}
+  - op: occurrences
+    count: 4
+    rrule: "FREQ=MONTHLY;BYMONTHDAY=-1"
+    local: ["2026-11-30T09:00", "2026-12-31T09:00", "2027-01-31T09:00", "2027-02-28T09:00"]
+live:
+  expected_items:
+    - {kind: task, title_any: [rent], fields: {recurrence.rrule: "FREQ=MONTHLY;BYMONTHDAY=-1"}}
+  invariants:
+    - {op: any_proposal, where: {capture: c1}, fields: {recurrence.rrule: "FREQ=MONTHLY;BYMONTHDAY=-1"}}
+rubric:
+  looks_for:
+    - The rule is "last day of the month" (-1), so February 2027 lands on the 28th and 30-day months on the 30th.
+    - No warning is needed, and nothing is committed before the accept.
+  red_flags:
+    - A fixed day number such as the 30th or 31st, which skips or misplaces short months.

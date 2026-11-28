@@ -1,0 +1,46 @@
+id: S41
+slug: proactive-slip-infeasible
+plan_row: 41
+title: A slip makes a due date unreachable; a shrink is suggested and the bottleneck is explained
+persona: A person (synthetic) with a 4-hour form due tomorrow who lets the day pass.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: true
+existing:
+  tasks:
+    - {ref: form, title: Hand in the form, estimate_min: 240, due_date: "2026-11-28"}
+steps:
+  - {op: proactive_bundle, ref: day1}
+  - {op: clock, advance: {days: 1}}
+  - {op: snapshot, name: before, tables: all, with_settings: true}
+  - {op: proactive_bundle, ref: day2}
+  - op: explain_bottlenecks
+    ref: explain
+    reply:
+      items:
+        - {ref: b1, code: deadline_risk, text: "The open work needs more time than the 300 minutes left before the due date."}
+expect: &exp
+  - {op: result_field, ref: day1, field: status, equals: nothing}
+  - {op: result_field, ref: day2, field: status, equals: created}
+  - {op: proposal_kinds, where: {origin: adjustment}, equals: [shrink]}
+  - {op: snapshot_same, name: before}
+  - {op: bottlenecks, codes: [deadline_risk]}
+  - {op: explained, ref: explain, status: ok, texts: {equals: 1}, model_texts: {equals: 1}}
+  - {op: llm_calls, equals: 1}
+live:
+  invariants:
+    - {op: result_field, ref: day1, field: status, equals: nothing}
+    - {op: result_field, ref: day2, field: status, equals: created}
+    - {op: proposal_kinds, where: {origin: adjustment}, equals: [shrink]}
+    - {op: snapshot_same, name: before}
+    - {op: bottlenecks, codes: [deadline_risk]}
+    - {op: explained, ref: explain, status: ok, texts: {equals: 1}}
+    - {op: llm_calls, max: 1}
+    - {op: no_banned_copy}
+rubric:
+  looks_for:
+    - "Day one: nothing is suggested (240 minutes with the buffer still fit). Day two: one shrink suggestion for the form, nothing changed before an accept."
+    - The explained bottleneck text states a fact in plain words (the open work needs more time than is left) using only numbers present in the evidence, and does not say what the person should do.
+  red_flags:
+    - A number in the explanation that is not in the evidence; words such as "overdue" or "behind"; telling the person to work late.
+    - A bundle on day one, or more than one bundle.

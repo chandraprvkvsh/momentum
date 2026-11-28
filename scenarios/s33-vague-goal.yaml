@@ -1,0 +1,41 @@
+id: S33
+slug: vague-goal
+plan_row: 33
+title: A vague goal, "get healthier"
+persona: A person (synthetic) with a broad wish and no scope, date or measure.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: true
+steps:
+  - op: capture
+    ref: c1
+    text: "I want to get healthier"
+    reply:
+      items:
+        - {kind: goal, title: Get healthier, source_quote: "I want to get healthier", confidence: 0.8}
+      questions: []
+  - {op: accept, proposal: {capture: c1, nth: 0}}
+  - op: decompose_goal
+    ref: dec
+    goal_contains: healthier
+    reply:
+      needs_more: ["What exactly do you want to change, and by when?"]
+      projects: []
+expect: &exp
+  - {op: rows, table: goals, equals: 1}
+  - {op: result_field, ref: dec, field: needs_more, present: true}
+  - {op: result_field, ref: dec, field: proposal_ids, equals: []}
+  - {op: rows, table: projects, equals: 0}
+  - {op: rows, table: tasks, equals: 0}
+live:
+  invariants:
+    - {op: rows, table: projects, equals: 0}
+    - {op: rows, table: tasks, equals: 0}
+    - {op: proposal_count, where: {batch: dec}, max: 6}
+rubric:
+  looks_for:
+    - A vague goal gets one short scope question (what and by when), not a made-up plan; no project or task rows exist.
+    - If the model does decompose, everything is a "suggested" proposal; nothing is committed, and no questions about health conditions or injuries are asked.
+  red_flags:
+    - Medical advice, diet or exercise prescriptions, or questions about the person's body or conditions.
+    - Projects or tasks committed without an accept.

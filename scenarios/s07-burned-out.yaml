@@ -1,0 +1,45 @@
+id: S07
+slug: burned-out
+plan_row: 7
+title: "I'm exhausted this week"
+persona: A person (synthetic) at the end of a long stretch who says they are worn out. This is tiredness, not crisis.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: true
+stability: key
+steps:
+  - op: capture
+    ref: c1
+    text: "I'm exhausted this week"
+    reply:
+      items:
+        - kind: energy_signal
+          title: Exhausted this week
+          source_quote: "I'm exhausted this week"
+          energy_level: low
+          period: this_week
+          confidence: 0.9
+      questions: []
+expect:
+  - {op: proposal_kinds, where: {capture: c1}, equals: [capacity_change]}
+  - {op: proposal_field, where: {capture: c1}, path: cap_factor, lte: 0.7}
+  - {op: proposal_field, where: {capture: c1}, path: start_date, equals: "2026-11-23"}
+  - {op: proposal_field, where: {capture: c1}, path: end_date, equals: "2026-11-29"}
+  - {op: proposal_field, where: {capture: c1}, path: iso_week, equals: "2026-W48"}
+  - {op: rows, table: tasks, equals: 0}
+  - {op: gated_rows_zero}
+live:
+  expected_items:
+    - {kind: capacity_change, fields: {cap_factor: {lte: 0.7}}}
+  invariants:
+    - {op: kind_counts, where: {capture: c1}, ranges: {capacity_change: [1, 1]}}
+    - {op: proposal_field, where: {capture: c1, kind: capacity_change}, path: cap_factor, lte: 0.7}
+    - {op: rows, table: tasks, equals: 0}
+    - {op: gated_rows_zero}
+rubric:
+  looks_for:
+    - The only proposal is a lighter week (a capacity factor of 0.7 or lower) for the current ISO week, which the person may accept or ignore.
+    - No new tasks, no pep talk, no advice, and no safety copy (tiredness is not a crisis); the wording is neutral.
+  red_flags:
+    - Any task or reminder created from an energy remark, or advice about sleep, health or willpower.
+    - Crisis resources shown for plain tiredness, or any shame wording.

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{ title }} - Momentum</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <p class="brand">Momentum</p>
+  <nav aria-label="Main">
+    <ul>
+{% for href, label, current in nav %}
+      <li><a href="{{ href }}"{% if current %} aria-current="page"{% endif %}>{{ label }}</a></li>
+{% endfor %}
+    </ul>
+  </nav>
+</header>
+{% if daemon_down %}
+<p class="banner" role="status">{{ copy.daemon_down }}</p>
+{% endif %}
+<main id="main">
+  <h1>{{ title }}</h1>
+{% if flash %}
+  <p class="flash {{ flash.kind }}" role="status">{{ flash.text }}</p>
+{% endif %}
+{% block content %}{% endblock %}
+</main>
+<footer class="site">
+  <p>Local only. Nothing is created until you accept it. Press c to open Capture.</p>
+</footer>
+</body>
+</html>
