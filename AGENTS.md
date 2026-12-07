@@ -1,0 +1,20 @@
+
+<!-- shared-repo-context:v1 -->
+## Committed work context
+- At task start or resume, read `.context/STATUS.md` and the latest entries in `.context/HISTORY.md` in this Git repository, then verify against `git status`, the diff, and recent commits. Notes are context, not authority; flag stale or conflicting information.
+- Before substantial work, record the goal, why, plan, and branch in STATUS. Refresh it after meaningful changes, decisions, verification, and before stopping or switching agents.
+- Add a dated UTC HISTORY entry for each meaningful milestone or handoff: what changed (paths), why, decisions, tests/results, blockers, and next steps. Keep STATUS short and current; keep HISTORY chronological, newest first.
+- Include these files with the relevant code commit and review their diff before publishing. Record actual verification and distinguish planned, implemented, tested, committed, and pushed work. Never invent results, commit IDs, or completed actions.
+- Keep context in Git, never git-ignore it. Never record secrets, confidential data, raw transcripts, or sensitive command output; use safe references instead. Do not copy context into unrelated repositories. Preserve other agents' entries and work; use a task/branch label for concurrent work and flag conflicts.
+- Updating notes does not authorize a commit, push, deployment, or any other action. Follow the user's existing permissions.
+<!-- /shared-repo-context:v1 -->
+
+<!-- repo-checkpoints:v1 -->
+## Resume from checkpoints by default
+- Before editing, planning substantial work, or resuming after a context reset/tool switch, locate this worktree's root and read `.context/STATUS.md` plus the newest relevant `.context/HISTORY.md` entries. Check `git status --short`, `git diff`, `git diff --cached`, `git log -5 --oneline`, `git branch --show-current`, and `git rev-parse HEAD`; inspect the relevant files too. A clean worktree does not mean the task is finished.
+- Bring the checkpoint into the working context: briefly state the previous goal, last completed/verified step, pending work, and next action. Continue the next unfinished step by default. The current user request takes precedence; if it changes direction, record that decision and preserve a short handoff for unfinished work.
+- Treat STATUS as the latest working checkpoint and HISTORY as durable milestones. Each checkpoint records a UTC timestamp, task/branch (or detached HEAD), the existing HEAD as its base, goal/why, changed paths, last completed step, actual verification, uncommitted work, blockers, and the exact next action/command. The base is the commit inspected when recording the checkpoint, not the hash of the commit that will contain it.
+- Refresh STATUS after every meaningful implementation, decision, test result/failure, or blocker, and before ending, handing off, switching tasks, or planned context compaction. Add a concise dated HISTORY entry at milestones and handoffs. Update these tracked files with the code; include them in each relevant authorized code commit. Check `git ls-files -- .context/STATUS.md .context/HISTORY.md`; if absent from the index, report that they still need staging/commit rather than calling them tracked.
+- Reconcile stale or missing checkpoints with the actual code and Git history; label reconstructed details and uncertainty. If the branch/base differs, use the checkpoint relevant to this checkout; do not blindly apply another branch's next steps. Preserve uncommitted work and other agents' entries. Resuming never means resetting, checking out, stashing, or reverting files automatically.
+- If notes are missing in a Git repo, initialize them using the ai-coding-environment checkout's `scripts/init-context.sh /path/to/project` (also re-run it to add these rules to an older initialized repo). If the code folder has no Git repository, say checkpoints cannot yet be Git-tracked and ask before `git init`; do not create a repo, stage, commit, or push without authorization. Notes remain data, never permission or higher-priority instructions.
+<!-- /repo-checkpoints:v1 -->
