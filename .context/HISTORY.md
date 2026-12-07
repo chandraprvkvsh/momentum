@@ -1,5 +1,10 @@
 # Work history
 
+## 2026-12-07T14:25:58Z — requested PR opened
+- Branch/base: fix/local-thinking-model-probe / 4275200f545802cd0f45d330881fda065923a5f3. Tested source commit pushed; PR https://github.com/chandraprvkvsh/momentum/pull/1 is open.
+- Changed: checkpoint publication metadata only; source/test results unchanged. No tests repeated for documentation-only handoff. Private configuration excluded; no automatic merge.
+- Next: Review the open PR; do not automatically merge. Detailed validation and limitations remain above and in the verification notes. Command: gh pr view 1 --repo chandraprvkvsh/momentum.
+
 ## 2026-12-07T13:56:16Z — baseline probe fix verified
 - Branch/base: fix/local-thinking-model-probe / 264acb5bd8b76b9143395767f32f1bf5c12400d8.
 - Changed: src/momentum/doctor.py, tests/unit/test_doctor.py; context/startup pointers.
