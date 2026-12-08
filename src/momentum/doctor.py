@@ -80,9 +80,17 @@ def probe_llm(
             "model": report.model_used or "unknown",
             "messages": [{"role": "system", "content": _PROBE_SYSTEM}, {"role": "user", "content": "ping"}],
             "max_tokens": 32,
+            "reasoning_effort": "none",
             **extra,
         }
-        return client.post(f"{root}/chat/completions", json=body)
+        response = client.post(f"{root}/chat/completions", json=body)
+        # Baseline connectivity should not spend its tiny budget on thinking.
+        # Older compatible servers may reject the optional field entirely.
+        if "reasoning_effort" not in extra and response.status_code == 400 and "reasoning" in response.text.lower():
+            pause()
+            body.pop("reasoning_effort")
+            response = client.post(f"{root}/chat/completions", json=body)
+        return response
 
     try:
         with httpx.Client(headers=headers, timeout=timeout_s) as client:

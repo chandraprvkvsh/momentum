@@ -87,3 +87,11 @@ See `SECURITY.md`. Reuse of code adapted from the sibling Vitalis project is lis
 ## License
 
 MIT. See `LICENSE`.
+## Shared local-model compatibility
+
+The model doctor uses the same HTTP/JSON probes on Linux and macOS. A baseline
+probe requests no reasoning so a tiny reply budget tests connectivity reliably;
+servers that reject that optional field are retried without it. No OS-specific
+service or voice backend is selected by this fix. Use the existing foreground
+CLI/web commands and private LLM settings on either system. A service manager is
+an optional deployment choice, separate from application behavior.

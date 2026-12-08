@@ -1,3 +1,6 @@
+import json
+
+import httpx
 import pytest
 
 from fake_llm.server import FakeLLMController
@@ -59,3 +62,30 @@ def test_cli_help_works(capsys: pytest.CaptureFixture[str]) -> None:
         main(["--help"])
     assert info.value.code == 0
     assert "doctor" in capsys.readouterr().out
+
+
+def test_probe_handles_servers_that_think_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    real_client = httpx.Client
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET":
+            return httpx.Response(200, json={"data": [{"id": "thinking-model"}]})
+        body = json.loads(request.content)
+        # The default reasoning consumed the tiny completion budget on the real server.
+        content = '{"ok": true}' if body.get("reasoning_effort") == "none" else ""
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}}],
+                                       "usage": {"prompt_tokens": 20}})
+
+    monkeypatch.setattr("momentum.doctor.httpx.Client",
+                        lambda **kw: real_client(transport=httpx.MockTransport(handler), **kw))
+    report = probe_llm("http://127.0.0.1:8080/v1", api_key=None, model="thinking-model", gap_s=0)
+    assert report.chat_ok
+    assert report.json_schema_ok
+
+
+def test_probe_still_supports_servers_without_reasoning_parameter(fake_llm_ctl: FakeLLMController) -> None:
+    fake_llm_ctl.configure(accepted_reasoning=[])
+    report = probe_llm(fake_llm_ctl.base_url, api_key=None, model="fake-model", gap_s=0)
+    assert report.chat_ok
+    assert report.json_schema_ok
+    assert report.reasoning_accepted == []
