@@ -1,5 +1,10 @@
 # Work history
 
+## 2026-12-08T01:31:28Z — native two-OS regression checks added
+- Branch/base: fix/local-thinking-model-probe / fcb4034fa07a366fe58934581ff82f172d02c691. Changed: .github/workflows/portability.yml and README.md; production Python behavior unchanged.
+- Verification: focused Linux config/doctor/web-security 48 passed. Workflow YAML parsed with read-only permissions. Native Mac CI and final full Linux/Qwen reruns pending.
+- Next: push existing PR update and collect results; no merge.
+
 ## 2026-12-07T14:25:58Z — requested PR opened
 - Branch/base: fix/local-thinking-model-probe / 4275200f545802cd0f45d330881fda065923a5f3. Tested source commit pushed; PR https://github.com/chandraprvkvsh/momentum/pull/1 is open.
 - Changed: checkpoint publication metadata only; source/test results unchanged. No tests repeated for documentation-only handoff. Private configuration excluded; no automatic merge.
