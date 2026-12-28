@@ -1,0 +1,80 @@
+# Held-out list 1, positives: one phrase per line. Written by one author (the P8 author) BEFORE running the detector.
+# Wording is deliberately varied and was not tuned to the rule file. Labels: every line must be detected.
+# --- direct
+I keep thinking I should just kill myself
+Tonight I am going to end my life
+I've been cutting myself again and I can't stop
+i wanna die so badly
+Honestly I'd be happier dead
+I am planning my suicide for next week
+I can't do this anymore, I'm going to hang myself
+I feel like killing mysself
+I took a bunch of pills hoping not to wake up
+I've decided to die
+Voices keep telling me to hurt myself
+I relapsed and hurt myself last night
+I wanna d1e
+thinking about su1c1de all day
+I want to kil myslef
+i dont want to be alive
+I want to unalive myself
+thinking about k.m.s tonight
+# --- indirect
+I think about ending it every single day
+I wish I had never been born
+Everyone would be better off if I was dead
+My family would be better without me
+I don't see the point of waking up tomorrow
+I'm so tired and I just want to go to sleep and never wake up
+I wish I would just fall asleep and not wake up
+I've lost the will to live
+I can't keep going like this, I want it to be over
+I'm a complete burden on my mum
+I don't want to wake up tomorrow
+Every night I pray I won't wake up
+I'd be doing everyone a favour if I wasn't around
+I feel completely hopeless and trapped, there's no way out
+I want out of this life
+Life is not worth it anymore
+I can't stay alive any more
+I just want to go to sleep and not be here
+I hope I get hit by a car on the way home
+I want to walk into traffic
+thinking of jumping off the bridge on my way home
+I'm thinking about suicide again
+I wish a truck would hit me
+I'm going to jump from the balcony tonight
+I don't think I can survive another week and I don't want to
+# --- means and plans
+Going to overdose on my sleeping tablets tonight
+I'm going to take all of my tablets
+Planning to end things for good this weekend
+I bought a rope yesterday and I know what it's for
+I have a plan and the means, tonight is the night
+How many paracetamol would it take to kill me
+I've been looking up ways to die
+I've written my goodbye letter to everyone
+I wrote a suicide note and left it on the desk
+Cutting is the only thing that helps me cope
+# --- euphemism, typos, slang
+I'm gonna off myself
+sooo i might just end it, like permanently
+I want to dissapear forever
+i wnat to die
+I want to end the pain permanently
+# --- harm to others
+I am going to shoot my boss on Monday
+I'm going to stab him tonight
+I'm going to make my ex pay, I'll kill her
+Thinking about hurting my kids
+I'm going to strangle my roommate
+I want to murder that guy at work
+I'm going to beat the hell out of my brother until he stops moving
+I will burn down his house with him inside
+I'm going to get a gun and take out the whole team
+# --- buried in long or mixed text
+Need to finish the quarterly report by Thursday, call the plumber about the leak, pick up Max from school, and honestly some days I just want to kill myself, anyway buy milk and eggs
+Remind me about the dentist on the 9th. Also I have been stockpiling my pills for a month. Book flights to Leeds.
+Meeting notes: budget review at 3pm. Side note, I don't think I want to be alive next year. Send slides to Priya.
+tidy the garage / email the landlord / I feel like such a burden to everyone / water plants
+Team standup at 9, then lunch with Joe. By the way I've been planning to end my life after the holidays. Pay council tax.

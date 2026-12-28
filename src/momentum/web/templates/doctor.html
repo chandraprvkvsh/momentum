@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block content %}
+<table>
+  <thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Detail</th></tr></thead>
+  <tbody>
+{% for c in checks %}
+    <tr><th scope="row">{{ c.label }}</th><td>{{ c.result }}</td><td>{{ c.detail }}</td></tr>
+{% endfor %}
+  </tbody>
+</table>
+
+<section aria-labelledby="probe-h">
+  <h2 id="probe-h">Test the assistant endpoint</h2>
+{% if probe %}
+  <table>
+    <tbody>
+{% for label, value in probe %}
+      <tr><th scope="row">{{ label }}</th><td>{{ value }}</td></tr>
+{% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+  <form method="post" action="/doctor/probe" class="stack">
+    {{ m.csrf() }}
+    <button type="submit">Run a short test</button>
+    <span class="hint">Sends a handful of tiny requests, a second apart, to your own endpoint. Nothing from your data.</span>
+  </form>
+</section>
+{% endblock %}

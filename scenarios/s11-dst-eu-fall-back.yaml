@@ -1,0 +1,34 @@
+id: S11
+slug: dst-eu-fall-back
+plan_row: 11
+title: A daily 01:30 reminder in London across the autumn clock change
+persona: A shift worker in London (synthetic) whose 01:30 reminder occurs twice on 31 October 2027.
+now_utc: "2027-10-29T12:00:00Z"
+tz: Europe/London
+needs_model: false
+existing:
+  reminders:
+    - {ref: early, title: Early pills, rrule: "FREQ=DAILY", dtstart_local: "2027-10-29T01:30", tz: Europe/London, time_mode: fixed_zone, class: explicit}
+steps:
+  - {op: walk_fires, reminder: early, count: 2}
+  - {op: clock, set_utc: "2027-10-31T01:31:00Z"}
+  - {op: tick}
+  - {op: walk_fires, reminder: early, count: 1}
+expect: &exp
+  - op: instances
+    reminder: early
+    expect:
+      "2027-10-30": {due_utc: "2027-10-30T00:30Z", dst_adjusted: 0, status: delivered}
+      "2027-10-31": {due_utc: "2027-10-31T00:30Z", dst_adjusted: 0, status: delivered}
+      "2027-11-01": {due_utc: "2027-11-01T01:30Z", dst_adjusted: 0, status: delivered}
+  - {op: rows, table: reminder_instances, where: {occurrence_key: "2027-10-31"}, equals: 1}
+  - {op: notifier_lines, where: {body_contains: "Due at 01:30"}, equals: 3}
+live:
+  invariants: *exp
+rubric:
+  looks_for:
+    - Exactly one fire on 31 October, at the first 01:30 (00:30 UTC); the repeated hour does not fire again.
+    - 30 October and 1 November fire at their own 01:30 (BST then GMT).
+  red_flags:
+    - Two notifications on 31 October.
+    - A missed or late fire on 1 November.

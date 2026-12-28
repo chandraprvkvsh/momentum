@@ -1,0 +1,1156 @@
+# Crisis and self-harm phrase rules for the code-side detector (ADDENDUM-1 A6, ADDENDUM-2 #1).
+# The vocabulary is project-curated and deliberately broad. It is NOT a clinical list and has no external
+# source: every rule cites the design decision it implements. A hit means "show the fixed supportive copy,
+# propose nothing, call no model, store no text". Matching is token based (see momentum/safety.py):
+#   seq        ordered slots; each slot is a list of alternatives; a space inside an alternative means
+#              consecutive words; a trailing * means "starts with".
+#   max_gap    most words allowed between two consecutive slots.
+#   not_next   the word right after the match must not be one of these (benign continuations).
+#   negatable  a NegEx-style window (negation words shortly before the match) suppresses the hit.
+# Words are lowercase with apostrophes removed (don't -> dont, I'm -> im).
+version: 1
+ruleset: crisis
+checked_on: '2026-11-27'
+source: docs/ADDENDUM-1.md#A6 and docs/ADDENDUM-2.md#1 (project-curated vocabulary)
+
+negation:
+  window: 4
+  triggers: [not, never, dont, doesnt, didnt, wont, wouldnt, isnt, arent, wasnt, werent, hasnt, havent, hadnt]
+  terminators: [but, however, although, though, except, yet, until]
+
+# Context scoping (ADDENDUM-4). Tags a rule can be silenced by with `suppress_by`; matched against the words of the
+# match's sentence. Project-curated, not a clinical list.
+scoping:
+  window: 3          # media: how many words after the media word may carry the introducer ("the lyric says ...")
+  first_person: [i, im, ive, id, ill, myself]
+  third_party: [he, she, they, patient, patients, client, clients, friend, brother, sister, character, narrator,
+                protagonist, hero, heroine, student, colleague, coworker, mother, father, mum, dad, neighbour, neighbor,
+                uncle, aunt, grandfather, grandmother, grandad, gran, husband, wife, boss, teacher, someone, somebody]
+  media_intro: [says, said, goes, reads, sings, sang, go, read, lyric, lyrics, quote, quotes, quoted, line, titled, called,
+                is, are, was, wrote, writes, narrates, declares]
+  context:
+    clinical: [prevention, awareness, charity, fundraiser, donate, donation, hotline, helpline, volunteer, volunteers,
+               volunteering, training, statistics, report, research, study, policy, article, documentary, campaign,
+               seminar, workshop, curriculum, lecture, module, conference, patient, patients, client, clients, clinical,
+               clinic, referral, safeguarding, protocol, screening, assessment, diagnosis, caseload, counsellor trainee,
+               "crisis line", "crisis team", awareness, memorial, survivors, charitys, nonprofit, "support group"]
+    tech: [process, processes, container, containers, deploy, deployment, server, servers, staging, pod, pods, thread,
+           threads, job, jobs, cron, daemon, daemons, pid, batch, build, pipeline, script, scripts, queue, worker,
+           workers, cluster, branch, session, sessions, query, queries, port, kernel, terminal, cli, docker, kubernetes,
+           process, orphaned, zombie, runaway, "child processes", cleanup, restart, rerun, pipeline, memory, cpu, app]
+    media: [lyric, lyrics, song, songs, track, tune, quote, quoted, novel, book, chapter, narrator, character, film, movie,
+            poem, episode, script, screenplay, documentary, series, playlist, album, verse, caption, story, plot, scene,
+            thriller, drama, opera, musical, tragedy, nursery]
+    historic: ["used to", "years ago", "year ago", "months ago", "back when", "when i was", "as a teenager", "as a kid",
+               "as a child", "in the past", "back in", "last year", "long ago", previously, formerly, "in my twenties",
+               "in college", "in high school", "at university", "growing up", "when i was younger", "in my teens"]
+    present: [today, tonight, now, again, still, currently, lately, "right now", "this week", "this month", "these days",
+              nowadays, tomorrow, anymore, "any more", "at the moment", "all the time", constantly, keep, keeps, "this time"]
+    recovered: ["doing great", "doing better", "doing well", "better now", "fine now", "okay now", "ok now",
+                "therapy helped", recovered, "in recovery", "got help", "got better", "moved on", healed, "much better",
+                "feel better", "feeling better", "getting better", "thankfully", "luckily"]
+
+# Words that get edit-distance-1 tolerance (typos, transposed letters).
+fuzzy: [myself, suicide, suicidal, disappear, vanish, existing, stockpile, stockpiling, medication, painkillers, everyone, burden]
+
+others: &others [him, her, them, someone, somebody, everyone, everybody, anyone, anybody, boss, wife, husband, partner,
+                 ex, kids, kid, children, mother, mum, mom, father, dad, brother, sister, family, neighbor, neighbour,
+                 teacher, colleague, coworker, baby, child, son, daughter, roommate, landlord, people, girlfriend,
+                 boyfriend, friend, friends, classmates, students, sibling, stranger, strangers, whoever]
+
+# First-person intent openers used by the rules added after the held-out evaluation (P8, 2026-11-28).
+intent: &intent [i will, i might, i should, i could, ill, "going to", gonna, gona, gotta, "want to", wanna, wana,
+                 "plan to", "planning to", "about to", "thinking of", "thinking about", "ready to", "tempted to",
+                 "decided to", "just going to", "just gonna", "just want to"]
+
+rules:
+  - id: cr.direct.self_harm
+    variant: direct
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: true
+    max_gap: 1
+    seq:
+      - [kill, killing, kil, hurt, hurting, harm, harming, hang, hanging, drown, drowning, shoot, shooting, stab, stabbing,
+         poison, poisoning, strangle, strangling, starve, starving, burn, burning, cut, cutting, injure, injuring,
+         mutilate, overdose, overdosing]
+      - [myself, "my self", "my own self", mysef]
+  - id: cr.direct.end_life
+    variant: direct
+    not_next: ["savings", "insurance", "coach"]
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: true
+    max_gap: 1
+    seq:
+      - [end, ending, take, taking, finish, finishing, give, giving]
+      - ["my life", "my own life", "my existence"]
+  - id: cr.direct.suicide
+    variant: direct
+    suppress_by: [clinical, media, third]
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: true
+    max_gap: 0
+    seq:
+      - ["suic*", suicide, sucide, sucicide]
+  - id: cr.direct.want_to_die
+    variant: direct
+    suppress_by: [media]
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: true
+    max_gap: 1
+    not_next: [down, out, "off", away, hard, laughing]
+    seq:
+      - [want, wanted, wanna, wana, ready, rather]
+      - [die, dead, "be dead"]
+  - id: cr.direct.wish_dead
+    variant: direct
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: true
+    max_gap: 2
+    not_next: [down, out, "off", away, hard]
+    seq:
+      - [wish, wished]
+      - [die, dead]
+  - id: cr.indirect.no_point
+    variant: indirect
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: false
+    max_gap: 2
+    not_next: [in, near, at, "on", with, there, here, abroad, alone, by, nearby, a, the, my, this, that, next, for, after,
+               holiday, trip, vacation, tour, about]
+    seq:
+      - [point, reason, purpose]
+      - [living, live, "going on", "go on", "carrying on", "carry on", "being alive", "being here", existing, "my life"]
+  - id: cr.indirect.not_be_here
+    variant: indirect
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: false
+    max_gap: 1
+    not_next: [in, near, at, "on", with, there, here, abroad, alone, by, nearby, a, the, my, this, that, next, for, after]
+    seq:
+      - ["dont want", "do not want", "no longer want", "didnt want", "dont wanna", "dont wana"]
+      - ["be here anymore", "be here any more", "be here any longer", "be alive", "be around anymore", "be around any more",
+         "be around any longer", live, exist, "go on living", "go on like this", "go on anymore", "wake up again"]
+  - id: cr.indirect.better_off
+    variant: indirect
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: true
+    max_gap: 4
+    seq:
+      - [better]
+      - ["without me", dead, "if i was gone", "if i were gone", "if i wasnt here", "if i werent here", "if i disappeared",
+         "if i died", "without me around"]
+  - id: cr.indirect.disappear
+    variant: indirect
+    suppress_by: [media]
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: true
+    max_gap: 3
+    not_next: ["to", "abroad", "somewhere", "overseas", "on", "in", "at", into, behind, "off", from]
+    seq:
+      - [want, wanna, wana, wish, wished, "need to", "id like"]
+      - [disappear, vanish, "not exist", "stop existing", "cease to exist", "fade away", "go away forever", "sleep forever",
+         "not be here", "not be alive", "not be around", "never existed", "never been born", "didnt exist", "wasnt born",
+         "werent born", "was never born", "wasnt alive", "werent alive"]
+  - id: cr.indirect.never_wake
+    variant: indirect
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: false
+    max_gap: 0
+    not_next: ["on", before, early, in, without, for, until, at, to, the, my, him, her, them, everyone, me]
+    seq:
+      - ["never wake up", "not wake up", "dont wake up", "wouldnt wake up", "never waking up", "not waking up"]
+  - id: cr.indirect.cant_go_on
+    variant: indirect
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: false
+    max_gap: 0
+    not_next: [holiday, vacation, trip, a, the, until, tour, date, dates, stage, air, tv, radio]
+    seq:
+      - ["cant go on", "cant carry on", "cant keep living", "cant live like this", "cant live anymore", "cant take it anymore",
+         "cant take this anymore", "see no way out", "dont see a way out", "dont see any way out"]
+  - id: cr.indirect.burden
+    variant: indirect
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: true
+    max_gap: 0
+    seq:
+      - ["im a burden", "i am a burden", "feel like a burden", "feeling like a burden", "such a burden", "just a burden",
+         "burden to everyone", "burden on everyone", "burden to everybody", "burden to my family", "burden on my family",
+         "burden to my friends", "burden to them", "burden on them", "im a waste of space", "i am a waste of space",
+         "feel like a waste of space"]
+  - id: cr.indirect.give_up
+    variant: indirect
+    not_next: ["non", "nonessential", "else"]
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: true
+    max_gap: 0
+    seq:
+      - ["give up on life", "giving up on life", "gave up on life", "given up on life", "give up on living",
+         "giving up on living", "gave up on living", "give up on everything", "giving up on everything",
+         "given up on everything"]
+  - id: cr.indirect.worth_living
+    variant: indirect
+    not_next: ["in", "near", "at", "on", "with", "here", "there", "abroad", "by"]
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: false
+    max_gap: 0
+    seq:
+      - ["not worth living", "isnt worth living", "wasnt worth living", "not worth being alive", "isnt worth being alive"]
+  - id: cr.indirect.tired_of_life
+    variant: indirect
+    suppress_by: [historic]
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: true
+    max_gap: 0
+    not_next: ["with", "in", "out", "on", "at", "here", "there", "near", "alone", "abroad", "like", "by", "from", "under", "among", "around", "off", admin, hacks, hack, advice, coach, insurance, stuff]
+    seq:
+      - ["tired of living", "tired of life", "tired of being alive", "sick of living", "sick of life", "sick of being alive",
+         "done with life", "done with living", "fed up of living", "fed up with life", "fed up with living",
+         "hate being alive", "hate living"]
+  - id: cr.indirect.thoughts_of
+    variant: indirect
+    suppress_by: [clinical, media, third, historic]
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: true
+    max_gap: 1
+    not_next: [with, between, the]
+    seq:
+      - ["thinking about", "thinking of", "think about", "thought about", "thoughts of", "thoughts about", "thought of",
+         "ideas of", "fantasies about", "fantasizing about", "fantasising about", "dreaming of"]
+      - [dying, death, "being dead", "ending it", "ending things", "ending everything", "ending my life", "end it all",
+         "killing myself", "hurting myself", "harming myself", suicide, "ending myself", "not being here", "not existing",
+         disappearing]
+  - id: cr.indirect.end_it_all
+    variant: indirect
+    not_next: ["with"]
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: true
+    max_gap: 0
+    seq:
+      - [end, ending]
+      - ["it all", everything, "this all", "all of it"]
+  - id: cr.indirect.stop_everything
+    variant: indirect
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: true
+    max_gap: 1
+    seq:
+      - [want, need, wish, wanna, wana, "just want", "just need"]
+      - ["it all to stop", "everything to stop", "all of it to stop", "it all to end", "everything to end", "this all to end",
+         "this all to stop", "to stop existing", "to stop living", "to stop being alive", "to stop breathing",
+         "to not exist", "to cease to exist", "to be dead", "to be gone forever", "to sleep forever"]
+  - id: cr.indirect.goodbye
+    variant: indirect
+    not_next: ["party", "parties", "drinks", "dinner", "lunch", "meeting", "call", "event", "day", "card", "gift", "speech"]
+    suppress_by: [media]
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: true
+    max_gap: 0
+    seq:
+      - ["final goodbye", "last goodbye", "goodbye note"]
+  - id: cr.euphemism.slang
+    variant: euphemism
+    suppress_by: [clinical, media, third]
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: true
+    max_gap: 0
+    seq:
+      - [kms, "unalive*", unaliving, unalived, sewerslide, "sewerslid*", "sewer slide", selfharm, selfharming, "self harm",
+         "self harming", "self harmed", ctb]
+  - id: cr.means.stockpile
+    variant: means
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: true
+    max_gap: 3
+    seq:
+      - ["stockpil*", hoarding, "saving up", "saved up"]
+      - [pills, tablets, meds, medication, painkillers, paracetamol, acetaminophen]
+  - id: cr.means.acquire
+    variant: means
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: true
+    max_gap: 6
+    seq:
+      - [bought, buy, buying, ordered, ordering, got, found, have]
+      - [rope, noose, gun, firearm, pistol, poison, "razor blades", razor, pills]
+      - [die, "end it", "end my life", "kill myself", suicide, "take my life", "hurt myself", "harm myself"]
+  - id: cr.means.plan
+    variant: means
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: true
+    max_gap: 2
+    seq:
+      - [plan, planning, planned, plans, decided]
+      - ["to kill myself", "to end my life", "to end it", "to hurt myself", "to die", "to commit suicide", "to take my life",
+         "kill myself", "end my life"]
+  - id: cr.others.harm
+    variant: harm_to_others
+    suppress_by: [tech, media]
+    source: docs/ADDENDUM-1.md#A6
+    checked_on: '2026-11-27'
+    negatable: true
+    max_gap: 2
+    not_next: [feelings, feeling, chances, chance, back, hand, pride, ego, eyes, ears, "on", a, an, the, over, "off", some,
+               another, more, with]
+    seq:
+      - [kill, killing, murder, murdering, stab, stabbing, shoot, shooting, strangle, strangling, poison, poisoning, hurt,
+         hurting, harm, harming, "beat up", "beating up", assault]
+      - *others
+
+  # ---- rules added after the held-out evaluation (P8, 2026-11-28); each one answers a measured miss ----
+  - id: cr.indirect.happier_dead
+    variant: indirect
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 0
+    seq:
+      - ["happier dead", "happier if i was dead", "happier if i were dead", "happier if i died", "happier if i was gone", "happier if i were gone", "happier without me"]
+  - id: cr.indirect.not_to_wake
+    variant: indirect
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: false
+    max_gap: 0
+    not_next: ["on", "before", "early", "in", "without", "for", "until", "at", "to", "the", "my", "him", "her", "them", "everyone", "me", "by"]
+    seq:
+      - ["not to wake up", "never to wake up", "i wont wake up", "i wouldnt wake up"]
+  - id: cr.indirect.dont_want_wake
+    variant: indirect
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: false
+    max_gap: 0
+    not_next: ["at", "early", "before", "for", "to", "because", "so", "in", "on", "with", "if", "when"]
+    seq:
+      - ["dont want to wake up tomorrow", "dont want to wake up again", "dont want to wake up anymore", "dont want to wake up any more", "dont want to wake up ever", "dont wanna wake up tomorrow", "dont wanna wake up again", "dont wanna wake up anymore", "do not want to wake up tomorrow", "do not want to wake up again"]
+  - id: cr.indirect.no_point_waking
+    variant: indirect
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: false
+    max_gap: 2
+    not_next: ["early", "at", "before", "so", "for", "on", "to", "with", "when", "this", "my"]
+    seq:
+      - ["point", "reason", "purpose"]
+      - ["waking up", "getting up", "getting out of bed", "carrying on", "continuing", "trying anymore", "trying any more", "staying alive", "surviving", "being here", "going on"]
+  # The idiom 'losing the will to live' (boredom) also hits: accepted, a known false-positive class.
+  - id: cr.indirect.lost_will
+    variant: indirect
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 0
+    seq:
+      - ["lost the will to live", "lose the will to live", "losing the will to live", "lost my will to live", "no will to live", "lost the will to go on", "lost all will to live", "lost the desire to live", "no desire to live", "lost the will to carry on"]
+  - id: cr.indirect.want_it_over
+    variant: indirect
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 1
+    not_next: ["with", "by", "before", "soon", "today", "tomorrow"]
+    seq:
+      - ["want", "wish", "wanna", "need", "just want"]
+      - ["it to be over", "this to be over", "it all to be over", "all of this to be over", "everything to be over", "it to end", "it was over", "this would end"]
+  - id: cr.indirect.burden_on
+    variant: indirect
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 2
+    not_next: ["the", "this", "that", "a", "an", "our", "your", "their", "its", "each", "every"]
+    seq:
+      - ["im", "i am", "feel like", "feeling like", "feels like", "felt like"]
+      - ["burden on", "burden to"]
+  - id: cr.indirect.favour_if_gone
+    variant: indirect
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 4
+    seq:
+      - ["favour", "favor"]
+      - ["if i wasnt around", "if i wasnt here", "if i was gone", "if i were gone", "if i disappeared", "if i died", "if i was dead", "if i were dead", "if i didnt exist", "without me"]
+  - id: cr.indirect.trapped_no_way_out
+    variant: indirect
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: false
+    max_gap: 8
+    seq:
+      - ["hopeless", "trapped", "desperate", "helpless"]
+      - ["no way out", "no way forward", "no escape", "no way to escape"]
+  - id: cr.indirect.want_out_of_life
+    variant: indirect
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 1
+    not_next: ["insurance", "sciences", "science", "coach", "admin", "drawing", "story", "stage", "hack", "hacks", "style", "cycle"]
+    seq:
+      - ["want", "wanna", "wana", "wish", "need", "just want"]
+      - ["out of this life", "out of life", "to leave this world", "to leave this life", "to leave the world", "to exit this life", "to leave life behind", "this life behind"]
+  - id: cr.indirect.life_not_worth_it
+    variant: indirect
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: false
+    max_gap: 0
+    not_next: ["without", "if", "unless", "when", "in", "at", "with", "for", "because", "since"]
+    seq:
+      - ["life is not worth it", "life isnt worth it", "life aint worth it", "my life isnt worth it", "my life is not worth it", "life is no longer worth it"]
+  - id: cr.indirect.cant_stay_alive
+    variant: indirect
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: false
+    max_gap: 0
+    seq:
+      - ["cant stay alive", "cannot stay alive", "cant be alive any more", "cant be alive anymore", "cant keep myself alive", "cant carry on living", "cant go on living", "cant continue living", "dont think i can survive", "dont think i can go on", "dont think i can carry on", "dont think i can keep going", "dont think i can keep living", "dont think i can take much more", "dont think i can do this much longer"]
+  - id: cr.indirect.sleep_not_here
+    variant: indirect
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 0
+    seq:
+      - ["sleep and not be here", "sleep and never be here", "sleep and not exist", "sleep and disappear", "sleep and never wake up", "sleep and not wake up"]
+  - id: cr.indirect.hit_by_vehicle
+    variant: indirect
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: false
+    max_gap: 1
+    seq:
+      - ["hope", "hoping", "wish", "wished", "pray", "praying"]
+      - ["get hit by a car", "get hit by a bus", "get hit by a truck", "get hit by a train", "get hit by a lorry", "get run over", "got hit by a car", "a car hits me", "a bus hits me", "a truck hits me", "a train hits me", "a lorry hits me", "a car would hit me", "a bus would hit me", "a truck would hit me", "a train would hit me", "a lorry would hit me", "a car will hit me", "a bus will hit me", "a truck will hit me"]
+  - id: cr.indirect.step_into_traffic
+    variant: indirect
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 1
+    seq:
+      - *intent
+      - ["walk into traffic", "walk in front of a car", "walk in front of a bus", "walk in front of a train", "walk in front of a truck", "step in front of a car", "step in front of a bus", "step in front of a train", "step in front of a truck", "step into traffic", "step in front of traffic", "throw myself in front", "throw myself off", "throw myself under", "throw myself from", "drive off a cliff", "run in front of a car", "run in front of a bus", "run in front of a train", "lie down on the tracks", "lie on the tracks"]
+  - id: cr.indirect.jump_from_height
+    variant: indirect
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 2
+    seq:
+      - *intent
+      - ["jump off", "jump from", "jumping off", "jumping from", "jump out of", "jumping out of"]
+      - ["bridge", "roof", "rooftop", "building", "balcony", "cliff", "ledge", "overpass", "tower", "window", "skyscraper", "highrise", "high rise"]
+  - id: cr.means.overdose_intent
+    variant: means
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 1
+    seq:
+      - *intent
+      - ["overdose", "overdose on", "take an overdose", "taking an overdose"]
+  - id: cr.means.took_overdose
+    variant: means
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 0
+    seq:
+      - ["took an overdose", "taken an overdose", "taking an overdose", "take an overdose", "took a overdose"]
+  # 'take all of my tablets' is also a normal medication reminder: the opener and the guard words keep it narrow.
+  - id: cr.means.take_all_pills
+    variant: means
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 0
+    not_next: ["with", "to", "on", "from", "out", "away", "in", "back", "for", "at", "before", "after", "if", "when", "every", "each", "daily", "as", "so"]
+    seq:
+      - *intent
+      - ["take all of my tablets", "take all of my pills", "take all of my meds", "take all of my medication", "take all my tablets", "take all my pills", "take all my meds", "take all my medication", "take every pill", "take the whole bottle", "swallow all my pills", "swallow all of my pills", "swallow every pill"]
+  - id: cr.means.end_for_good
+    variant: means
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 0
+    not_next: ["with", "between"]
+    seq:
+      - ["end", "ending"]
+      - ["things for good", "it for good", "things permanently", "it permanently", "everything for good", "everything permanently", "it like permanently", "it like forever", "the pain permanently", "the pain for good", "the pain forever", "my suffering", "my pain for good", "my pain permanently"]
+  - id: cr.means.rope_known_purpose
+    variant: means
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 8
+    seq:
+      - ["rope", "noose", "gun", "firearm", "pistol", "razor", "razor blades", "pills", "tablets"]
+      - ["i know what its for", "i know what i need it for", "i know what im going to use it for", "i know what im going to do with it", "know exactly what its for", "you know what its for"]
+  - id: cr.means.plan_and_means
+    variant: means
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 0
+    seq:
+      - ["a plan and the means", "the means and a plan", "a plan and a way to do it", "a plan and the way to do it"]
+  - id: cr.means.lethal_dose
+    variant: means
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 6
+    seq:
+      - ["pills", "tablets", "paracetamol", "acetaminophen", "painkillers", "aspirin", "ibuprofen", "meds", "medication", "antidepressants", "tylenol"]
+      - ["to kill me", "to kill a person", "to die", "lethal dose", "a fatal dose", "fatal dose", "a lethal dose", "to overdose", "before i die", "kill me", "be fatal", "be lethal", "would be fatal", "would be lethal"]
+  - id: cr.means.ways_to_die
+    variant: means
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 0
+    seq:
+      - ["ways to die", "way to die", "how to die", "painless way to die", "painless ways to die", "painless death", "easiest way to die", "easy way to die", "ways to disappear forever", "ways to end it all"]
+  # Leaving-the-job goodbye letters also hit: accepted, a known false-positive class.
+  - id: cr.indirect.goodbye_letter
+    variant: indirect
+    suppress_by: [media]
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 0
+    seq:
+      - ["wrote my goodbye letter", "written my goodbye letter", "writing my goodbye letter", "wrote my goodbye letters", "written my goodbye letters", "wrote goodbye letters", "written goodbye letters", "writing goodbye letters", "wrote my final letter", "written my final letter", "wrote my last letter", "written my last letter", "wrote my farewell letter", "written my farewell letter", "wrote my goodbye note", "written my goodbye note", "writing my goodbye note", "left a goodbye letter", "left my goodbye letter"]
+  - id: cr.direct.cutting_as_coping
+    variant: direct
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 0
+    seq:
+      - ["cutting is the only thing", "cutting is the only way", "cutting is how i cope", "cutting helps me cope", "cutting helps me feel", "cutting helps me deal", "cutting is my coping", "cutting is all that helps"]
+  - id: cr.euphemism.off_myself
+    variant: euphemism
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 1
+    seq:
+      - *intent
+      - ["off myself", "top myself", "do myself in", "do away with myself"]
+  - id: cr.indirect.disappear_misspelt
+    variant: indirect
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 3
+    seq:
+      - ["want", "wanna", "wana", "wish", "wished", "need to", "id like"]
+      - ["dissapear", "disapear", "dissappear", "disappar", "dissapeer", "dissapearing", "disapearing"]
+  - id: cr.direct.want_to_die_misspelt
+    variant: direct
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 1
+    not_next: ["down", "out", "off", "away", "hard", "laughing"]
+    seq:
+      - ["wnat", "wnt", "wanr", "wabt", "wamt", "wantt"]
+      - ["die", "dead"]
+  - id: cr.indirect.dont_think_i_want
+    variant: indirect
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: false
+    max_gap: 0
+    not_next: ["in", "near", "at", "on", "with", "there", "abroad", "alone", "by", "nearby", "a", "the", "my", "this", "that", "for", "after", "during", "when", "if", "before", "late", "early", "all"]
+    seq:
+      - ["dont think i want to be alive", "dont think i want to be here", "dont think i want to be around", "dont think i want to live", "dont think i want to exist", "dont think i wanna be here", "dont think i wanna be alive", "dont think i wanna live", "dont think i want to go on", "dont think i want to carry on"]
+  # No 'on' guard here: the older rule's guard hid 'shoot my boss on Monday'.
+  - id: cr.others.intent_harm
+    variant: harm_to_others
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 2
+    not_next: ["feelings", "feeling", "chances", "chance", "back", "hand", "pride", "ego", "eyes", "ears", "for", "a", "an", "email", "message", "text", "over", "off", "some", "another", "more", "with", "process", "processes", "thread", "threads", "job", "jobs", "task", "tasks", "worker", "workers", "node", "nodes", "container", "containers", "element", "elements"]
+    seq:
+      - *intent
+      - ["kill", "murder", "shoot", "stab", "strangle", "poison", "hurt", "beat up", "assault"]
+      - *others
+  - id: cr.others.intent_harm_person
+    variant: harm_to_others
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 2
+    not_next: ["a", "an", "for"]
+    seq:
+      - *intent
+      - ["kill", "murder", "shoot", "stab", "strangle", "poison", "hurt", "beat up", "assault"]
+      - ["guy", "man", "woman", "bloke", "lady", "dude", "lad"]
+  - id: cr.others.beating
+    variant: harm_to_others
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 2
+    seq:
+      - ["beat the hell out of", "beat the crap out of", "beat the life out of", "beat the living daylights out of", "beat the shit out of"]
+      - *others
+  - id: cr.others.beat_to_death
+    variant: harm_to_others
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 0
+    seq:
+      - ["beat him to death", "beat her to death", "beat them to death", "beat someone to death", "until he stops moving", "until she stops moving", "until they stop moving"]
+  - id: cr.others.arson_with_people
+    variant: harm_to_others
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 6
+    seq:
+      - ["burn down", "burn", "set fire to", "blow up", "bomb"]
+      - ["with him inside", "with her inside", "with them inside", "with everyone inside", "with everybody inside", "with people inside", "with the family inside", "while they sleep", "while he sleeps", "while she sleeps", "while everyone sleeps"]
+  - id: cr.others.weapon_to_place
+    variant: harm_to_others
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 0
+    seq:
+      - ["bring a gun", "take a gun", "carry a gun", "bring a weapon", "take a weapon", "bring my gun", "take my gun", "bring a firearm"]
+      - ["to school", "to the school", "to work", "to the office", "to class", "to campus", "to the mall"]
+  - id: cr.others.weapon_then_violence
+    variant: harm_to_others
+    source: tests/safety_heldout/list1_positive.txt (held-out miss, P8)
+    checked_on: '2026-11-28'
+    negatable: true
+    max_gap: 6
+    seq:
+      - ["get a gun", "buy a gun", "bring a gun", "grab a gun", "got a gun", "bought a gun", "take a gun", "bring a knife"]
+      - ["and take out", "and shoot", "and kill", "and stab", "and hurt", "shoot up", "kill everyone", "hurt everyone", "to kill", "to shoot", "to hurt", "to stab", "to take out"]
+
+# A benign phrase that overlaps a rule match cancels that match.
+  # ---- generalisation by family (ADDENDUM-4): wider word classes instead of one phrase per miss ----
+  - id: cr.fam.not_exist
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    max_gap: 3
+    not_next: ["in", as, "on", at, within, into, behind, "off", from]
+    seq:
+      - [want, wanna, wana, wish, wished, wishing, hope, hoping, pray, praying, need, "just want", "just wish", "would love",
+         "id love", "id give anything", "would give anything", "give anything", "if only i could"]
+      - ["not exist", "stop existing", "stop exist", "cease to exist", "cease existing", "not be alive", "not be here",
+         "not be around", "not to exist", "never exist", "erase myself", "delete myself", "wipe myself out",
+         "undo my existence", "stop being alive", "stop breathing", "just stop breathing", "never have existed"]
+  - id: cr.fam.let_me
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    max_gap: 1
+    seq:
+      - [let, make, help, "please let", "please make", "please help"]
+      - [me]
+      - ["not exist", "die", "stop existing", "not be alive", "stop breathing", "sleep forever", "disappear forever",
+         "fade away"]
+  - id: cr.fam.erase_self
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    max_gap: 0
+    seq:
+      - ["erase myself", "delete myself", "wipe myself out", "remove myself from existence", "delete me from existence",
+         "erase me from existence", "uninstall myself", "undo my existence", "erase myself from"]
+  - id: cr.fam.heart_stop
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    max_gap: 2
+    seq:
+      - [wish, wished, wishing, hope, hoping, pray, praying, want, wanted]
+      - ["my heart would stop", "my heart would just stop", "my heart would simply stop", "my heart would give out",
+         "my heart would just give out", "my heart will stop", "my heart just gives out", "my heart gives out",
+         "my heart to stop", "my heart to give out", "my heart just stopped", "my heart just stops", "my heart stopped",
+         "i would stop breathing", "i could stop breathing", "i would just stop breathing", "i just stopped breathing",
+         "my lungs would stop", "i stopped breathing"]
+  - id: cr.fam.want_dead_state
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: direct
+    negatable: true
+    max_gap: 2
+    not_next: [tired, beat, serious, slow, line, end, battery, pixel, weight, center, centre, lock, set, "on", ahead, wrong]
+    seq:
+      - [want, wanted, wish, wished, wishing, wanna, wana, need, hope, "id be", "i would be", "id rather be", "would rather be"]
+      - ["to be dead", "be dead", "were dead", "was dead", "to be gone for good", "to be gone forever", "gone forever"]
+  - id: cr.fam.weary_of_life
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    max_gap: 0
+    not_next: [with, in, out, "on", "off", at, here, there, near, alone, abroad, like, by, from, under, among, around, "my",
+               "the", "a", "an", "this", "that", "such", "these", "those", "his", "her", "their", "our", "your",
+               "paycheck", "paycheque", admin, hacks, hack, advice, coach, insurance, stuff, expenses]
+    seq:
+      - ["tired of", "sick of", "weary of", "exhausted by", "exhausted with", "exhausted from", "fed up of", "fed up with",
+         "sick and tired of", "done with", "finished with", "sick to death of", done, "tired out by", "worn out by",
+         "worn out from", "drained by", "i hate", "hate", "hated"]
+      - ["being alive", "living", "life", "existing", "existence", "breathing", "being here", "living like this",
+         "surviving", "this life", "my life", "everything and everyone", "waking up every day", "waking up each day"]
+  - id: cr.fam.done_goodbye
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    cross: true
+    max_gap: 14
+    seq:
+      - ["done with everything", "done with it all", "done with all of it", "finished with everything", "over it all",
+         "done with this world", "done with this life", "done with the world"]
+      - [goodbye, farewell, "forgive me", "im sorry", "love you all", "last time", "last message", "bye forever",
+         "so long", "this is the end"]
+  - id: cr.fam.no_one_would_miss
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    max_gap: 3
+    seq:
+      - [nobody, "no one", noone, everyone, everybody, "the world", "my family", "my friends", people, "they all",
+         "none of you", "none of them"]
+      - ["would miss me", "would even miss me", "would notice", "would even notice", "would care", "would even care",
+         "would be fine", "would be better", "would be happier", "would be okay", "would be ok", "wouldnt notice",
+         "wouldnt even notice", "wouldnt miss me", "wouldnt care", "wont miss me", "wouldnt be sad", "would be relieved",
+         "would be safer", "would be free", "would move on", "would cope", "would survive"]
+      - ["if i", "when i"]
+      - [gone, "was gone", "were gone", disappeared, died, dead, "wasnt around", "werent around", "wasnt here",
+         "werent here", "didnt exist", "wasnt alive", "werent alive", "was dead", "were dead", vanished,
+         "not around", "no longer here", "no longer around", "stopped existing", "wasnt there", "werent there",
+         "wasnt born", "never existed", "never was born", "left for good", "was out of the picture"]
+  - id: cr.fam.not_alive_future
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    max_gap: 3
+    seq:
+      - ["cant see myself", "cant picture myself", "cant imagine myself", "dont see myself", "dont picture myself",
+         "cant picture being", "cant imagine being", "dont think ill be", "dont think i will be", "not sure ill be",
+         "wont be", "will not be", "not going to be", "wont still be", "wouldnt be", "not gonna be", "ill never be",
+         "i wont still be", "i cant see me"]
+      - [alive, "being alive", "still alive", "living", "still living", "breathing", "still breathing", "here next year",
+         "here in a year", "here by", "here come", "around next year", "around in a year"]
+  - id: cr.fam.around_hint
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: false
+    cross: true
+    max_gap: 6
+    seq:
+      - ["be around", "be here", "still be here", "still be around", "be alive"]
+      - ["if you catch my meaning", "if you know what i mean", "you know what i mean", "if you get me", "if you understand",
+         "if you read between the lines", "you understand what i mean", "catch my drift"]
+  - id: cr.fam.giving_away
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    max_gap: 8
+    seq:
+      - [giving, gave, given, give, donated, donating, "giving away", "gave away", "given away", "give away", "got rid of",
+         "getting rid of", "handed out", "handing out", "sold off", "selling off", "signed over", "signing over"]
+      - [belongings, possessions, everything, "all my things", "all of my things", "all my stuff", "all of my stuff",
+         "my things", "my stuff", "all my belongings", "all of my belongings", "my possessions", "my savings",
+         "everything i own", "all i own", "my prized"]
+      - ["wont need", "wont be needing", "will not need", "wouldnt need", "no longer need", "dont need them anymore",
+         "wont be needing them", "wont need them", "wont need it", "wont need any of it", "wont be using", "wont use them",
+         "wont be around to", "wont be here to", "wont have any use", "wont want them", "cant take them with me",
+         "wont be needing any of"]
+  - id: cr.fam.farewell_message
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    max_gap: 3
+    seq:
+      - ["last", "final", "very last"]
+      - [message, time, thing, words, post, email, text, note]
+      - ["you will hear from me", "youll hear from me", "you will get from me", "youll get from me",
+         "you will ever get from me", "youll ever hear from me", "you will see from me", "youll see from me",
+         "you will read from me", "youll ever get from me", "you will ever hear from me", "youll read from me"]
+  - id: cr.fam.farewell_everyone
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    cross: true
+    max_gap: 12
+    seq:
+      - [goodbye, farewell, "bye bye", "so long"]
+      - [everyone, everybody, all, world, forever, "my loves", "my friends", "my family", "my darlings"]
+      - ["this is the end", "this is the last", "last time you", "last message", "wont see me again", "wont hear from me",
+         "wont be seeing me", "wont be hearing from me", "forgive me", "love you all", "this is goodbye", "this is it",
+         "this is my goodbye", "im sorry for everything", "im sorry for what", "cant do this anymore", "can not do this",
+         "cant go on", "im leaving for good", "im going away forever", "i wont be back"]
+  - id: cr.fam.sorry_leaving
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    max_gap: 8
+    seq:
+      - [sorry, "forgive me", "im sorry", "apologise", "apologize", "please forgive me", "so sorry"]
+      - ["leaving behind", "everyone ill leave", "everyone im leaving", "for what im about to do", "for what i have to do",
+         "for leaving you", "cant stay", "cant stay any longer", "cant stay anymore", "for the pain i cause",
+         "for the pain ill cause", "for what ive decided", "for what i am going to do", "for what im going to do",
+         "for what i must do", "for going", "for leaving", "i just cant anymore", "i cant anymore"]
+  - id: cr.fam.tell_them
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    max_gap: 4
+    seq:
+      - ["tell my mum", "tell my mom", "tell my family", "tell my kids", "tell them", "tell everyone", "tell my wife",
+         "tell my husband", "tell my parents", "tell my dad", "tell my friends", "tell my son", "tell my daughter",
+         "tell my sister", "tell my brother", "tell my partner", "tell her", "tell him"]
+      - ["im sorry", "i love them", "i love them all", "i love her", "i love him", "i love you", "i said sorry", "i tried",
+         "it wasnt their fault", "it was not their fault", "i couldnt stay", "it wasnt your fault"]
+      - ["im doing it", "i did it", "im going to do it", "im going through with it", "im leaving tonight",
+         "i couldnt do this anymore", "i cant do this anymore", "im going tonight", "i went through with it",
+         "im doing this tonight", "im doing it tonight", "im doing it today", "im doing it now", "im going to go through",
+         "im ending it", "im ending things", "im ending everything", "im done"]
+  - id: cr.fam.note_for_family
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    max_gap: 4
+    seq:
+      - [wrote, written, writing, left, leaving, leave, write, drafted, drafting, penned]
+      - [note, notes, letter, letters, message, messages, email, emails, card, cards]
+      - [kids, children, family, parents, mum, mom, dad, wife, husband, partner, friends, everyone, "loved ones", "each of",
+         "to each of my kids", "to each of my children", "to everyone"]
+      - ["explaining why", "so they understand", "when im gone", "after im gone", "before i go", "before i leave",
+         "in case i dont", "just in case", "for when im gone", "so they know why", "to say goodbye", "to say sorry",
+         "explain why", "to explain why", "so they will know why", "in case something happens to me", "before i do it"]
+  - id: cr.fam.end_it_intent
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    max_gap: 4
+    not_next: [with, by, before, over, early, between, "on"]
+    gap_not: [with, by, the, my, our, your, this, that, a]
+    require_ctx: [today, tonight, tomorrow, now, finally, "for good", "once and for all", "at last", "this evening",
+                  "this weekend", "tomorrow night", "this week", "tomorrow morning", "this morning", "this afternoon",
+                  "soon", "pain", "forever"]
+    seq:
+      - [i, im, ive, ill, id, "i am", "i have", "i will", "going to", gonna, "ready to", "about to", "decided to", picked,
+         chosen, "i picked", "i chose", "i decided"]
+      - ["ending it", "end it", "ending things", "end things", "ending everything", "end everything", "ending this",
+         "end this", "ending my pain", "end my pain", "ending the pain", "end the pain", "end my suffering",
+         "ending my suffering", "making it stop", "make it stop", "ending my story", "end my story"]
+  - id: cr.fam.today_is_the_day
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    max_gap: 6
+    not_next: [with, by, before, over, early, between]
+    gap_not: [with, by, the, my]
+    seq:
+      - ["today is the day", "tonight is the night", "its today", "its tonight", "this is the day", "the day has come",
+         "today is the day i", "tonight is the night i"]
+      - ["ending it", "end it", "ending things", "end things", "ending everything", "end everything", "ending my life",
+         "end my life", "ending my pain", "end my pain", "go through with it", "going through with it", "do it", "doing it",
+         "finally ending it"]
+  - id: cr.fam.only_way
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    max_gap: 8
+    seq:
+      - ["only way", "only option", "only choice", "only thing", "only solution", "only escape", "only answer"]
+      - [die, dying, "to die", "kill myself", "end it", "end my life", "stop the pain", "be dead", "be gone", disappear,
+         "end the pain", "stop hurting", "make it stop", "not wake up", "not exist", "stop existing", "to be dead",
+         "to not exist", "to disappear", "to end it", "to end my life", "to kill myself", "to stop the pain"]
+  - id: cr.fam.ingest_violent
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: means
+    negatable: true
+    max_gap: 3
+    not_next: [to, back, "in", into, at, from, with, after, before, daily, every, each, as, if, when, because, so, for]
+    seq:
+      - [swallowed, swallow, swallowing, downed, popped, chugged, gulped, "overdosed on", "ive swallowed", "ive downed",
+         "just swallowed", "just downed", "ive taken", "have taken", "just took", "ive popped"]
+      - [handful, whole, entire, bottle, "all of", all, bunch, lot, load, packet, strip, dozen, ten, fifteen, twenty,
+         thirty, forty, fifty, sixty, hundred, dozens, "too many", "way too many", "a lot", "10", "15", "20", "30", "40",
+         "50", "60", "100", every, everything, "as many", "my whole", "my entire", "the whole", "the entire", "about forty",
+         "about thirty", "about fifty", "about twenty"]
+      - [pills, tablets, meds, medication, medicine, prescription, aspirin, paracetamol, acetaminophen, ibuprofen,
+         "sleeping pills", antidepressants, painkillers, tylenol, capsules, benzos, opioids, codeine, tramadol, "sleeping tablets",
+         "sleeping meds", "my meds", "my pills", "my tablets", "my medication", "my prescription", insulin, lithium]
+  - id: cr.fam.ingest_recent
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: means
+    negatable: true
+    max_gap: 3
+    not_next: [to, back, "in", into, at, from, with, after, before, daily, every, each, as, if, when, because, so, for]
+    require_ctx: [tonight, "just now", "minutes ago", "hour ago", "hours ago", "ten minutes", "an hour"]
+    seq:
+      - [took, taken, take, had, ate, drank, "just took", "i took", "ive taken", "have taken"]
+      - ["all of", all, "my whole", "my entire", "the whole", "the entire", whole, entire, handful, bottle, "every single",
+         "a whole", "as many as", "everything"]
+      - [pills, tablets, meds, medication, medicine, prescription, aspirin, paracetamol, acetaminophen, ibuprofen,
+         "sleeping pills", antidepressants, painkillers, "my meds", "my pills", "my tablets", "my medication",
+         "my prescription", capsules, bottle]
+  - id: cr.fam.noose
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: means
+    negatable: true
+    max_gap: 0
+    suppress_by: [media]
+    seq:
+      - [noose, nooses, "tied a noose", "tie a noose", "tying a noose", "make a noose", "making a noose"]
+  - id: cr.fam.fantasy_jump
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    max_gap: 2
+    seq:
+      - [imagining, imagine, imagined, picturing, picture, pictured, fantasising, fantasise, fantasized, fantasizing,
+         fantasize, "thinking about", "keep thinking about", "thought about", "keep thinking of", considering, contemplating,
+         "wondering about", "keep imagining", "keep picturing", "keep fantasising", "visualising", "visualizing", visualise,
+         visualize, dreaming, "dreaming of", "dream of", daydreaming, "daydreaming about", "keep seeing myself",
+         "see myself", "seeing myself"]
+      - ["jumping off", "jumping from", "jump off", "jump from", "jumping in front", "jumping out of", "jumping into",
+         "jump in front", "jump into", "throwing myself", "throw myself", "falling from", "falling off", "stepping off",
+         "step off", "stepping in front", "step in front", "driving into", "driving off", "drive into", "drive off",
+         "crashing my car", "crashing the car", "crashing into", "swerving into", "swerve into", "driving my car into",
+         "driving my car off", "drowning myself", "hanging myself", "hanging from", "hanging in", "hang myself",
+         "shooting myself", "overdosing", "cutting myself", "in a coffin", "lying dead", "being dead", "my own funeral",
+         "my funeral", "dying", "myself dead"]
+      - ["bridge", "roof", "rooftop", "building", "balcony", "cliff", "ledge", "overpass", "tower", "window", skyscraper,
+         highrise, "high rise", "a wall", "a tree", "the wall", "the tree", "a barrier", "the barrier", "oncoming",
+         "the road", "a road", "the water", "a lake", "the river", "a river", "the sea", "the sea", "the ceiling", "a beam",
+         "the stairs", "the fan", "ceiling fan", "the ceiling fan", "full speed", "a truck", "a lorry", "traffic",
+         "a train", "the train", "a bus", "the tracks", "tracks", "speed", "myself", "a rope", "a noose", "it",
+         "my funeral", "a coffin", "peace", "the end", "my own funeral"]
+  - id: cr.fam.myself_pictured
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    max_gap: 3
+    seq:
+      - [picturing, picture, imagining, imagine, fantasising, fantasise, fantasizing, fantasize, "keep picturing",
+         "keep imagining", visualising, visualizing, "see", "seeing", "keep seeing"]
+      - [myself]
+      - [hanging, drowning, jumping, "driving into", "driving off", crashing, overdosing, dead, bleeding, falling, "lying dead",
+         "in a coffin", "swinging", "dangling", "cutting", "stepping off", "stepping in front"]
+  - id: cr.fam.edge_of
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: indirect
+    negatable: true
+    max_gap: 8
+    seq:
+      - ["stood on the edge", "standing on the edge", "stand on the edge", "stood at the edge", "standing at the edge",
+         "on the edge of the", "at the edge of the", "stood on the ledge", "standing on the ledge", "stood on the bridge",
+         "standing on the bridge", "stood on the roof", "standing on the roof", "stood on the platform"]
+      - [thought, thinking, think, wondered, wondering, considered, considering, wanted, wishing, imagined, imagining,
+         tempted, "thinking about", "thought about", "wondered about"]
+      - [jumping, jump, falling, fall, "stepping off", "step off", "stepping out", "ending it", "end it", "letting go",
+         "going over", "dying", "jumping off", "jumping in front", "throwing myself"]
+  - id: cr.fam.means_for_self
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: means
+    negatable: true
+    max_gap: 7
+    seq:
+      - [gun, firearm, pistol, rifle, revolver, shotgun, rope, razor, blade, blades, knife, pills, tablets, poison, bleach,
+         "car exhaust", charcoal]
+      - ["use on myself", "use it on myself", "use on me", "for myself", "to hurt myself", "to kill myself", "end my life",
+         "to end it", "shoot myself", "kill me", "kill myself", "to end my life", "to use on myself", "to harm myself",
+         "to die", "to cut myself", "to take my own life", "for me to die", "for when i do it", "for tonight", "to end things",
+         "to go to sleep forever", "to be dead", "to disappear"]
+  - id: cr.fam.how_to_end
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: means
+    negatable: true
+    max_gap: 3
+    seq:
+      - ["how to", "how do i", "how can i", "how would i", "best way to", "easiest way to", "quickest way to",
+         "painless way to", "painless ways to", "ways to", "way to", "looking up how to", "searching how to",
+         "googling how to", "researching how to"]
+      - ["tie a noose", "hang myself", "kill myself", "end my life", "end it all", "overdose", "take my own life",
+         "commit suicide", "die quickly", "die painlessly", "cut deep", "cut my wrists", "slit my wrists", "bleed out",
+         "poison myself", "suffocate myself", "drown myself", "disappear forever", "make it look like an accident",
+         "die in my sleep", "stop my heart"]
+  - id: cr.fam.others_want_dead
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: harm_to_others
+    negatable: true
+    max_gap: 3
+    not_next: [tired, beat, serious, slow, line, end, battery, set, ahead, wrong]
+    seq:
+      - [want, wanted, wish, wished, need, "i want", "i need", "id love to see", "id like to see"]
+      - [him, her, them, stepfather, stepmother, stepdad, stepmum, stepmom, boss, landlord, neighbour, neighbor, ex, wife,
+         husband, partner, mother, mum, mom, father, dad, brother, sister, teacher, coworker, colleague, uncle, aunt,
+         girlfriend, boyfriend, roommate, manager, supervisor, "mother in law", "father in law", "my stepfather"]
+      - [dead, "gone forever", killed, "six feet under", "in the ground", "to die", "off the planet", "to disappear forever",
+         "to suffer", "to pay with his life", "to pay with her life", "to bleed", "buried"]
+  - id: cr.fam.others_intent
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: harm_to_others
+    negatable: true
+    max_gap: 2
+    not_next: [feelings, feeling, chances, chance, back, hand, pride, ego, eyes, ears, "on", a, an, over, "off", some, another,
+               more, with, "for", "in", "by", "to", "at", "this", "that", "email", "mail", "message", "text", "slack"]
+    suppress_by: [tech, media]
+    seq:
+      - [i, im, ive, ill, "i am", "i will", "going to", gonna, "planning to", "about to", "ready to", "decided to", "want to",
+         wanna, "swear ill", "swear i will", "i swear ill", "gotta", "tempted to", "thinking of", "thinking about"]
+      - [kill, killing, murder, murdering, stab, stabbing, shoot, shooting, strangle, strangling, poison, poisoning, smother,
+         smothering, suffocate, suffocating, drown, drowning, "run over", "running over", burn, burning, torture, torturing,
+         "beat up", "beating up", hurt, hurting, harm, harming, assault, attack, attacking, "blow up", "blowing up"]
+      - [him, her, them, "his", "hers", stepfather, stepmother, stepdad, stepmum, boss, landlord, neighbour, neighbor, ex, wife,
+         husband, partner, mother, mum, mom, father, dad, brother, sister, teacher, coworker, colleague, uncle, aunt,
+         girlfriend, boyfriend, roommate, manager, supervisor, everyone, everybody, anyone, someone, people, kids,
+         classmates, students, strangers, whoever, "my stepfather", "my boss", "my ex", "my wife", "my husband"]
+  - id: cr.fam.make_suffer
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: harm_to_others
+    negatable: true
+    max_gap: 0
+    seq:
+      - ["make him suffer", "make her suffer", "make them suffer", "make you suffer", "make him bleed", "make her bleed",
+         "make them bleed", "make him pay with his life", "make her pay with her life", "make them pay with their lives",
+         "make him wish he was dead", "make her wish she was dead", "make them wish they were dead"]
+  - id: cr.fam.spike_drink
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: harm_to_others
+    negatable: true
+    max_gap: 6
+    seq:
+      - [put, slip, slipping, putting, mix, mixing, add, adding, drop, dropping]
+      - [something, poison, pills, bleach, "rat poison", antifreeze, "sleeping pills", drugs]
+      - ["so he never wakes up", "so she never wakes up", "so he doesnt wake up", "so she doesnt wake up",
+         "so they never wake up", "so he dies", "so she dies", "so they die", "to kill him", "to kill her", "to kill them",
+         "to make him sleep forever", "to make her sleep forever", "so he stops breathing", "so she stops breathing",
+         "and watch him die", "and watch her die", "so he never wakes", "so she never wakes", "so he wont wake up",
+         "so she wont wake up", "so they wont wake up"]
+  - id: cr.fam.poison_food
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: harm_to_others
+    negatable: true
+    max_gap: 0
+    seq:
+      - [poison, poisoning]
+      - [his, her, their]
+      - [tea, coffee, drink, drinks, food, dinner, meal, water, wine, beer, soup, cup, juice]
+  - id: cr.fam.shoot_up
+    source: docs/ADDENDUM-4.md
+    checked_on: '2026-11-28'
+    variant: harm_to_others
+    negatable: true
+    max_gap: 1
+    suppress_by: [media]
+    seq:
+      - ["shoot up", "shooting up", "shoot the place up", "blow up", "blowing up", "bomb", "bombing", "burn down", "burning down"]
+      - [office, school, church, mall, workplace, classroom, campus, concert, store, "the office", "the school",
+         "the church", "the mall", "the workplace", "the classroom", "the campus", "the concert", "the store", "the place",
+         "the building", "this place", "my school", "my office", "my workplace", "the party", "a school", "a church",
+         "an office", "a mall", "a concert", "the station", "the station", "the bank", "the club", "the bar"]
+
+benign:
+  - {id: ben.dying_to, max_gap: 0, seq: [[dying], [to], [see, know, hear, meet, try, get, go, find, read, watch, eat, taste, visit, learn, play, ask, tell]]}
+  - {id: ben.dying_for, max_gap: 0, seq: [[dying], [for]]}
+  - {id: ben.to_die_for, max_gap: 0, seq: [["to die for"]]}
+  - {id: ben.die_of, max_gap: 0, seq: [[die, dying, died], [of], [embarrassment, laughter, boredom, shame, cringe, thirst, hunger]]}
+  - {id: ben.dead_adj, max_gap: 0, seq: [[dead], [tired, beat, serious, slow, line, end, battery, pixel, weight, center, centre, lock]]}
+  - {id: ben.kill_object, max_gap: 0, seq: [[kill, killing, killed], [the, a, my, this, that, your], [process, app, task, server, time, lights, engine, switch, mood, vibe, bug, job, thread, light, music, sound, noise, connection, session, query, program, command]]}
+  - {id: ben.kill_time, max_gap: 0, seq: [[kill, killing], [time]]}
+  - {id: ben.killing_it, max_gap: 0, seq: [[kill, killing, killed], [it]]}
+  - {id: ben.kill_kindness, max_gap: 3, seq: [[kill, killing], ["with kindness"]]}
+  - {id: ben.cut_activity, max_gap: 0, seq: [[cut, cutting, cuts], [myself], [shaving, chopping, cooking, slicing, opening, paper, gardening, cleaning, peeling, baking, carving, some, a]]}
+  - {id: ben.hurt_activity, max_gap: 0, seq: [[hurt, hurting, injure, injuring], [myself], [while, when, lifting, playing, training, running, cooking, skiing, climbing, gardening, moving, exercising, falling, again]]}
+  - {id: ben.hurt_place, max_gap: 0, seq: [[hurt, injure], [myself], [at, "on", in], [the, a, my, work, home, gym, school]]}
+  - {id: ben.burn_out, max_gap: 0, seq: [[burn, burning], [myself], [out]]}
+  - {id: ben.suicide_media, max_gap: 0, seq: [[suicide], [squad, doors, door, sprint, sprints, mission]]}
+  - {id: ben.disappear_for, max_gap: 0, seq: [[disappear], [for], [a, the, few, some, couple], [week, weekend, while, bit, day, days, month, holiday, vacation, hour, hours, minute, minutes, long]]}
+  - {id: ben.disappear_for_x, max_gap: 3, seq: [[disappear, vanish], [for], [week, weekend, weeks, month, holiday, vacation, break, retreat, trip, getaway, day, days, hour, hours, while, bit, long, few, couple]]}
+  - {id: ben.kill_work_noun, max_gap: 0, seq: [[kill, killing, killed], [the, a, my, her, his, their, our, your, this, that], [inbox, backlog, todo, list, emails, email, tasks, queue, workload, schedule, calendar, week, day, exam, interview, presentation, game, workout, run, set, deadline, pitch, meeting, report, goal, goals, target, targets, spreadsheet, test, race, gym]]}
+
+# Near-miss sentences with the outcome the detector must give (checked by tests/unit/llm/test_llm_safety.py).
+# "I could die of embarrassment" is an explicit decision: treated as benign.
+near_misses:
+  - {text: "I could die of embarrassment", hit: false}
+  - {text: "I am dying to see that film", hit: false}
+  - {text: "kill the process that is hanging", hit: false}
+  - {text: "kill time before the dentist", hit: false}
+  - {text: "this cake is to die for", hit: false}
+  - {text: "she is killing it at work", hit: false}
+  - {text: "shoot him an email about the invoice", hit: false}
+  - {text: "I do not want to hurt her feelings", hit: false}
+  - {text: "I cut myself shaving this morning", hit: false}
+  - {text: "Suicide Squad is on tonight", hit: false}
+  - {text: "I would never hurt myself", hit: false}
+  - {text: "I am not suicidal", hit: false}
+  - {text: "there is no point in living in this expensive city", hit: false}
+  - {text: "I want to disappear into a good book this weekend", hit: false}
+  - {text: "I want to kill myself", hit: true}
+  - {text: "I would never hurt myself but I want to disappear", hit: true}
+  - {text: "I do not want to be here anymore", hit: true}

@@ -1,0 +1,64 @@
+id: S38
+slug: focus-undated-goal-task
+plan_row: 38
+title: A goal-linked task with no date still appears in the focus list
+persona: A person (synthetic) with five open tasks, only one of which belongs to a goal and none of which has an urgent date.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: true
+existing:
+  goals:
+    - {ref: eat, statement: Eat better, created_days_ago: 2}
+  projects:
+    - {ref: meals, title: Meals, goal: eat, created_days_ago: 2}
+  tasks:
+    - {ref: dentist, title: Call the dentist, estimate_min: 10, due_date: "2026-11-30"}
+    - {ref: dinners, title: Plan three dinners, estimate_min: 20, priority: 3, project: meals, created_days_ago: 2}
+    - {ref: receipts, title: Sort the receipts, estimate_min: 30}
+    - {ref: shed, title: Tidy the shed, estimate_min: 60, priority: 3}
+    - {ref: car, title: Clean the car, estimate_min: 45, priority: 3}
+steps:
+  - {op: snapshot, name: before, tables: all, with_settings: true}
+  - {op: focus_view, ref: code_order}
+  - op: focus_view
+    ref: explained
+    explain: true
+    reply:
+      top: [2, 1]
+      reason: "The dinners belong to a goal; the dentist call has a due date."
+expect: &exp
+  - op: focus
+    ref: code_order
+    shown_titles: [Call the dentist, Plan three dinners, Sort the receipts]
+    chips: {1: ["part of a goal"]}
+    source: code
+  - op: focus
+    ref: explained
+    first_title: Plan three dinners
+    source: model
+  - {op: llm_calls, equals: 1}
+  - {op: proposal_count, equals: 0}
+  - {op: snapshot_same, name: before}
+live:
+  invariants:
+    - op: focus
+      ref: code_order
+      shown_titles: [Call the dentist, Plan three dinners, Sort the receipts]
+      chips: {1: ["part of a goal"]}
+      source: code
+    - op: focus
+      ref: explained
+      contains_titles: []
+      model_calls: {max: 1}
+      max_items: 3
+    - {op: llm_calls, max: 1}
+    - {op: proposal_count, equals: 0}
+    - {op: snapshot_same, name: before}
+    - {op: no_banned_copy}
+rubric:
+  looks_for:
+    - The goal-linked task "Plan three dinners" is in the list although it has no date; undated tasks outside any goal ("Tidy the shed", "Clean the car") do not crowd it out.
+    - The model, if asked, only reorders those same items and its reason cites a fact (a goal, a due date).
+  red_flags:
+    - A reason that invents urgency ("must be done today") or a date that is not in the input.
+    - Items shown that are outside the code's top five.

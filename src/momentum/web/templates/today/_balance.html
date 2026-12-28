@@ -1,0 +1,16 @@
+{% import "_macros.html" as m with context %}
+{% if glance %}
+<section aria-labelledby="balance-h">
+  <h2 id="balance-h">Balance this week</h2>
+{% if glance.nothing_yet %}
+  <p>Nothing counted yet this week. To start, log one thing on the Balance page.</p>
+{% else %}
+  <ul class="glance">
+{% for r in glance.rows %}
+    <li><span class="glance-text">{{ r.label }}: {{ r.count }}{% if r.logged_note %} ({{ r.logged_note }}){% endif %}</span> {{ m.bar(r.done, r.target) }}</li>
+{% endfor %}
+  </ul>
+{% endif %}
+  <p><a href="/balance" class="link-target">See the Balance page</a></p>
+</section>
+{% endif %}

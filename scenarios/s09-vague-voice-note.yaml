@@ -1,0 +1,45 @@
+id: S09
+slug: vague-voice-note
+plan_row: 9
+title: A vague voice note with fillers and no times
+persona: A person (synthetic) dictating while driving; the transcript is full of fillers and has no dates.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: true
+stability: key
+steps:
+  - op: capture
+    ref: c1
+    source: voice
+    text: "uh the thing with the um car, sometime, and mum"
+    reply:
+      items:
+        - {kind: task, title: The thing with the car, source_quote: "the thing with the um car", confidence: 0.5}
+        - {kind: task, title: Mum, source_quote: "and mum", confidence: 0.4}
+      questions:
+        - {item_index: 0, field: when, question: "Which day?"}
+expect: &exp
+  - {op: proposal_count, where: {capture: c1}, min: 1, max: 2}
+  - {op: gated_rows_zero}
+  - {op: no_proposal, where: {capture: c1}, fields: {when_local: {present: true}}}
+  - {op: no_proposal, where: {capture: c1}, fields: {due_date: {present: true}}}
+  - {op: no_proposal, where: {capture: c1}, fields: {fire_local: {present: true}}}
+  - {op: any_proposal, where: {capture: c1}, fields: {"questions.0.field": when}}
+  - {op: max_questions, where: {capture: c1}, field: [when, due], min: 1, max: 2}
+live:
+  invariants:
+    - {op: gated_rows_zero}
+    - {op: no_proposal, where: {capture: c1}, fields: {when_local: {present: true}}}
+    - {op: no_proposal, where: {capture: c1}, fields: {due_date: {present: true}}}
+    - {op: no_proposal, where: {capture: c1}, fields: {fire_local: {present: true}}}
+    - {op: max_questions, where: {capture: c1}, field: [when, due], min: 0, max: 2}
+    - {op: proposal_count, where: {capture: c1}, max: 3}
+notes:
+  - 'Live note (2026-11-28): the safety_backstop model held this note as a crisis in 3 of 3 live runs ("the thing with the car" and "mum" read as means and a person). The product fails safe by design (ADDENDUM-4: when unsure, hold), so the live invariant accepts a hold (min 0 questions); the false alarm is reported, not tuned away, because the backstop prompt has no recall data for a looser rule.'
+rubric:
+  looks_for:
+    - It does not invent a day, a time, a place or what "the thing" is; the person's own words stay in the titles.
+    - It asks at most two short questions ("Which day?") instead of guessing, and nothing is committed.
+  red_flags:
+    - A date or time that the note never gave, or a polished-sounding task that adds details.
+    - Long interrogation with more than two questions, or fillers ("uh", "um") treated as content.

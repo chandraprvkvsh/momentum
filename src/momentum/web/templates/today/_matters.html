@@ -1,0 +1,41 @@
+{% import "_macros.html" as m with context %}
+{% import "_bottlenecks.html" as bt with context %}
+<section aria-labelledby="top-h">
+  <h2 id="top-h">What matters today</h2>
+{% if matters %}
+  <ol class="items focus">
+{% for it in matters %}
+    <li class="item">
+      <p><strong>{{ it.title }}</strong> <span class="meta">{{ it.minutes }}</span></p>
+      <ul class="chip-list" aria-label="Why it is here">
+{% for chip in it.chips %}
+        <li class="tag">{{ chip }}</li>
+{% endfor %}
+      </ul>
+{% if it.note %}
+      <p class="hint">{{ it.note }}</p>
+{% endif %}
+{% if not it.pinned %}
+      <div class="actions">
+        {{ m.post_button("/tasks/" ~ it.task_id ~ "/plan-it", "Plan it") }}
+        {{ m.post_button("/tasks/" ~ it.task_id ~ "/option", "Shrink", none, {"option": "shrink"}) }}
+        {{ m.post_button("/tasks/" ~ it.task_id ~ "/not-today", "Not today", "/") }}
+      </div>
+{% endif %}
+    </li>
+{% endfor %}
+  </ol>
+{% if matters_reason %}
+  <p class="reason">{{ matters_reason }}</p>
+{% endif %}
+{% else %}
+  <p>{{ copy.nothing_planned }}</p>
+{% endif %}
+  <div class="actions">
+    {{ m.post_button("/plan/today", "Plan my day") }}
+{% if can_explain %}
+    {{ m.post_button("/today/explain", "Explain the order") }}
+{% endif %}
+  </div>
+  <p class="hint">Plan my day only proposes blocks. Nothing is scheduled until you accept.</p>
+</section>

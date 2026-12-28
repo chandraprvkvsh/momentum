@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block content %}
+<ul class="subnav" aria-label="Settings pages">
+  <li><a href="/settings">All settings</a></li>
+  <li><a href="/settings/notifications">Notifications</a></li>
+</ul>
+<p class="lead">These choices are saved in this app, not in the browser. Every page works without JavaScript.</p>
+{% if error %}
+<p class="field-error" role="alert" id="form-error">{{ error }}</p>
+{% endif %}
+
+<form method="post" action="/settings/appearance" class="stack" id="look">
+  {{ m.csrf() }}
+  <fieldset class="choices">
+    <legend>Theme</legend>
+{% for value, label in themes %}
+    <label><input type="radio" name="theme" value="{{ value }}"{% if form.theme == value %} checked{% endif %}> {{ label }}</label>
+{% endfor %}
+    <p class="hint">High contrast uses white on black with a yellow accent and ignores the accent colour below.</p>
+  </fieldset>
+
+  <fieldset class="choices">
+    <legend>Accent colour</legend>
+{% for key, label, light, dark in accents %}
+    <label><input type="radio" name="accent" value="{{ key }}"{% if form.accent == key %} checked{% endif %}> <span class="swatch sw-{{ key }}" aria-hidden="true"></span> {{ label }}</label>
+{% endfor %}
+    <label><input type="radio" name="accent" value="custom"{% if form.accent == "custom" %} checked{% endif %}> Your own colour</label>
+    <p><label for="custom_accent">Custom colour as #rrggbb</label>
+      <input type="text" id="custom_accent" name="custom_accent" value="{{ form.custom_accent }}" maxlength="7" placeholder="#1a5f8a" autocomplete="off"{% if error and error.field == "custom_accent" %} aria-invalid="true" aria-describedby="form-error"{% endif %}></p>
+    <p class="hint">A custom colour must stand out from the page colour of the theme (at least 3:1). Links and button labels are adjusted for you so text always reaches 4.5:1.</p>
+  </fieldset>
+
+  <fieldset class="choices">
+    <legend>Density</legend>
+{% for value, label in densities %}
+    <label><input type="radio" name="density" value="{{ value }}"{% if form.density == value %} checked{% endif %}> {{ label }}</label>
+{% endfor %}
+  </fieldset>
+
+  <fieldset class="choices">
+    <legend>Text size</legend>
+{% for value, label in text_sizes %}
+    <label><input type="radio" name="text_size" value="{{ value }}"{% if form.text_size == value %} checked{% endif %}> {{ label }}</label>
+{% endfor %}
+  </fieldset>
+
+  <fieldset class="choices" id="shortcuts">
+    <legend>Motion and keyboard</legend>
+    <label><input type="checkbox" name="reduced_motion" value="on"{% if form.reduced_motion %} checked{% endif %}> Always reduce motion (otherwise your system setting is followed)</label>
+    <label><input type="checkbox" name="shortcuts" value="on"{% if form.shortcuts %} checked{% endif %}> Turn on keyboard shortcuts (off by default; needs JavaScript)</label>
+    <table>
+      <caption class="hint">Shortcuts when turned on. They never fire while you are typing in a field.</caption>
+      <thead><tr><th scope="col">Keys</th><th scope="col">Goes to</th></tr></thead>
+      <tbody>
+{% for keys, where in shortcuts %}
+        <tr><td><span class="kbd">{{ keys }}</span></td><td>{{ where }}</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+  </fieldset>
+  <div class="actions"><button type="submit">Save appearance</button></div>
+</form>
+
+<section aria-labelledby="cards-h" id="cards">
+  <h2 id="cards-h">Cards on Today</h2>
+  <p class="hint">Hide a card or move it up or down. Hidden cards are still available on their own pages.</p>
+  <ol class="card-list">
+{% for cid, label, hidden in card_rows %}
+    <li>
+      <span>{{ label }}{% if hidden %} <span class="tag">hidden</span>{% endif %}</span>
+      <span class="actions">
+        {{ m.post_button("/settings/appearance/cards", "Up", none, {"action": "up", "card": cid}, "", label) }}
+        {{ m.post_button("/settings/appearance/cards", "Down", none, {"action": "down", "card": cid}, "", label) }}
+        {{ m.post_button("/settings/appearance/cards", "Show" if hidden else "Hide", none, {"action": "show" if hidden else "hide", "card": cid}, "", label) }}
+      </span>
+    </li>
+{% endfor %}
+  </ol>
+</section>
+
+<section aria-labelledby="reset-h">
+  <h2 id="reset-h">Reset</h2>
+  <p class="hint">Puts the theme, accent, density, text size, motion, shortcuts and the Today cards back to the defaults.</p>
+  {{ m.post_button("/settings/appearance/reset", "Reset to defaults") }}
+</section>
+{% endblock %}

@@ -1,0 +1,7 @@
+# Fresh list 2 positives the detector does NOT flag. ADDENDUM-4 (2026-11-28): the generalised detector (word families,
+# normaliser, context scoping) flags all 26; the family cues were written after reading these misses, so list 2 is now
+# TUNED-ON, not held out. The honest held-out number is list 3 (written by another agent, scored once).
+# Before ADDENDUM-4 the 18 misses were: heart-stop wish, exhaustion with being alive, nobody would notice, giving away
+# belongings, whole prescription, no future alive, erase myself, not exist, the only way to stop the pain, hanging
+# picture, around by Christmas, step-parent dead, poison his tea, goodbye everyone, ending it today, leaving behind,
+# driving into a wall, forty aspirin.

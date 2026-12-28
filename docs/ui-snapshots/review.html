@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Review - Momentum</title>
+<link rel="stylesheet" href="app.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <p class="brand">Momentum</p>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/">Today</a></li>
+      <li><a href="/capture">Capture</a></li>
+      <li><a href="/plan">Plan</a></li>
+      <li><a href="/goals">Goals</a></li>
+      <li><a href="/reminders">Reminders</a></li>
+      <li><a href="/review" aria-current="page">Review</a></li>
+      <li><a href="/context">Context</a></li>
+      <li><a href="/settings">Settings</a></li>
+      <li><a href="/doctor">Doctor</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main">
+  <h1>Review</h1>
+<section aria-labelledby="day-h">
+  <h2 id="day-h">Today</h2>
+  <p class="meta">2026-11-27</p>
+  <table>
+  <tbody>
+    <tr><th scope="row">Done</th><td>1 of 3 planned</td></tr>
+    <tr><th scope="row">Goals touched</th><td>0</td></tr>
+    <tr><th scope="row">Nudges sent</th><td>1</td></tr>
+    <tr><th scope="row">Time taken compared with estimates</th><td>1.5 times</td></tr>
+  </tbody>
+</table>
+
+  <p>1 of 3 planned items done. 0 slipped. 0 carried.</p>
+</section>
+
+<section aria-labelledby="week-h">
+  <h2 id="week-h">This week</h2>
+  <form method="post" action="/review/weekly" class="stack">
+    <input type="hidden" name="csrf_token" value="(token)">
+    <button type="submit">Prepare this week's review</button>
+    <span class="hint">Counts are worked out by the app. The assistant only helps with the wording.</span>
+  </form>
+</section>
+</main>
+<footer class="site">
+  <p>Local only. Nothing is created until you accept it. Press c to open Capture.</p>
+</footer>
+</body>
+</html>

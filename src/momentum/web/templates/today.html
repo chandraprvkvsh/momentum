@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="lead">{{ date_label }}</p>
+
+<div class="today">
+{% for card in cards %}
+{% include "today/_" ~ card ~ ".html" %}
+{% endfor %}
+</div>
+{% if not cards %}
+<p>All the cards on this page are hidden. <a href="/settings/appearance#cards">Choose which ones to show</a>.</p>
+{% endif %}
+
+<p><a href="/plan/morning">Look at what slipped yesterday</a> | <a href="/settings/appearance#cards">Choose and order these cards</a></p>
+{% endblock %}

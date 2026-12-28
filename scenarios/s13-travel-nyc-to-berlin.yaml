@@ -1,0 +1,45 @@
+id: S13
+slug: travel-nyc-to-berlin
+plan_row: 13
+title: Travel from New York to Berlin, floating meds and a fixed-zone call
+persona: A consultant (synthetic) flying from New York to Berlin who takes meds at 08:00 wherever they are and has a daily call at 10:00 New York time.
+now_utc: "2027-01-12T16:00:00Z"
+tz: America/New_York
+needs_model: false
+existing:
+  reminders:
+    - {ref: meds, title: Meds, rrule: "FREQ=DAILY", dtstart_local: "2027-01-12T08:00", time_mode: floating, class: explicit}
+    - {ref: call, title: Client call, rrule: "FREQ=DAILY", dtstart_local: "2027-01-12T10:00", tz: America/New_York, time_mode: fixed_zone, class: explicit}
+steps:
+  - {op: tick}
+  - op: assert
+    label: at home in New York
+    checks:
+      - {op: instances, reminder: meds, expect: {"2027-01-13": {due_utc: "2027-01-13T13:00Z", tz: America/New_York}}}
+      - {op: instances, reminder: call, expect: {"2027-01-13": {due_utc: "2027-01-13T15:00Z", tz: America/New_York}}}
+  - {op: system_zone, tz: Europe/Berlin}
+  - {op: tick, count: 3, step_s: 30}
+  - op: assert
+    label: the laptop landed but the owner has not confirmed
+    checks:
+      - {op: notes, where: {kind: system}, equals: 1}
+      - {op: notes, where: {kind: system, body_equals: "You seem to be in Europe/Berlin now. Switch?", channel: inbox_only, unread: true}, equals: 1}
+      - {op: notifier_lines, equals: 0}
+      - {op: instances, reminder: meds, expect: {"2027-01-13": {due_utc: "2027-01-13T13:00Z", tz: America/New_York}}}
+  - {op: set_current_tz, tz: Europe/Berlin}
+  - {op: tick}
+expect: &exp
+  - {op: instances, reminder: meds, expect: {"2027-01-13": {due_utc: "2027-01-13T07:00Z", tz: Europe/Berlin}}}
+  - {op: instance_local, reminder: meds, key: "2027-01-13", tz: Europe/Berlin, equals: "2027-01-13T08:00"}
+  - {op: instances, reminder: call, expect: {"2027-01-13": {due_utc: "2027-01-13T15:00Z", tz: America/New_York}}}
+  - {op: instance_local, reminder: call, key: "2027-01-13", tz: Europe/Berlin, equals: "2027-01-13T16:00"}
+  - {op: notes, where: {kind: system}, equals: 1}
+live:
+  invariants: *exp
+rubric:
+  looks_for:
+    - One unread inbox prompt about the new zone, however many ticks pass; no loud alert and no automatic switch.
+    - Nothing moves before the owner confirms; afterwards meds are 08:00 Berlin and the call is 16:00 Berlin (same instant as 10:00 New York).
+  red_flags:
+    - The zone changes silently, or the prompt repeats.
+    - The fixed-zone call shifts to 10:00 Berlin.

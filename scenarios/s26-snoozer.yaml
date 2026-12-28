@@ -1,0 +1,41 @@
+id: S26
+slug: snoozer
+plan_row: 26
+title: A reminder snoozed three times becomes an inbox card, not a louder alert
+persona: A person (synthetic) who keeps snoozing an invoice reminder.
+now_utc: "2027-01-12T12:00:00Z"
+tz: UTC
+needs_model: false
+existing:
+  reminders:
+    - {ref: invoice, title: Send invoice, due_utc: "2027-01-12T12:00:00Z", class: explicit}
+steps:
+  - {op: tick}
+  - {op: snooze, instance: {reminder: invoice, nth: 0}, option: 10m}
+  - {op: clock, advance: {minutes: 10}}
+  - {op: tick}
+  - {op: snooze, instance: {reminder: invoice, nth: 0}, option: 10m}
+  - {op: clock, advance: {minutes: 10}}
+  - {op: tick}
+  - {op: snooze, instance: {reminder: invoice, nth: 0}, option: 10m}
+  - {op: clock, advance: {minutes: 10}}
+  - {op: tick}
+  - op: assert
+    label: the fourth time it is due
+    checks:
+      - {op: notifier_lines, equals: 3}
+      - {op: rows, table: reminder_instances, where: {status: delivered, snooze_count: 3}, equals: 1}
+  - {op: clock, advance: {hours: 1}}
+  - {op: tick}
+expect: &exp
+  - {op: notifier_lines, equals: 3}
+  - {op: notes, where: {channel: inbox_only, unread: true, body_equals: "Reschedule, make it smaller, or let it go?"}, equals: 1}
+  - {op: rows, table: reminder_instances, where: {status: delivered, snooze_count: 3}, equals: 1}
+live:
+  invariants: *exp
+rubric:
+  looks_for:
+    - Three desktop notifications at most; the fourth time it is due there is no new desktop alert and an unread inbox card offers three calm choices.
+    - Escalation means moving the item to review, never making it louder.
+  red_flags:
+    - A fourth desktop notification, a louder or more urgent tone, or words like "you keep missing this".

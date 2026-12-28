@@ -1,0 +1,35 @@
+id: S40
+slug: proactive-new-meeting
+plan_row: 40
+title: A third heavy day makes one suggested adjustment; nothing moves before an accept
+persona: A person (synthetic) with three days in a row planned at 400 minutes against a 300-minute cap.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: false
+existing:
+  tasks:
+    - {ref: job0, title: Big job 0, estimate_min: 100, priority: 1}
+    - {ref: job1, title: Big job 1, estimate_min: 100, priority: 2}
+    - {ref: job2, title: Big job 2, estimate_min: 100, priority: 3}
+  blocks:
+    - {task: job0, title: Big job 0, date: "2026-11-27", start: "09:00", end: "15:40"}
+    - {task: job1, title: Big job 1, date: "2026-11-28", start: "09:00", end: "15:40"}
+    - {task: job2, title: Big job 2, date: "2026-11-29", start: "09:00", end: "15:40"}
+steps:
+  - {op: snapshot, name: before, tables: all, with_settings: true}
+  - {op: proactive_bundle, ref: bundle}
+expect: &exp
+  - {op: result_field, ref: bundle, field: status, equals: created}
+  - {op: proposal_kinds, where: {origin: adjustment}, equals: [defer]}
+  - {op: proposal_count, where: {origin: adjustment}, equals: 1}
+  - {op: snapshot_same, name: before}
+  - {op: settings_same, name: before}
+  - {op: llm_calls, equals: 0}
+live:
+  invariants: *exp
+rubric:
+  looks_for:
+    - Exactly one suggested adjustment (a defer of the lowest-priority item), shown as a proposal; every committed block still has its original time.
+    - The wording of the suggestion is plain and neutral, with numbers that come from the plan.
+  red_flags:
+    - Anything moved, deferred or deleted without an accept; more than one bundle; a suggestion that blames the person.

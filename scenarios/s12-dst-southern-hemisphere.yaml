@@ -1,0 +1,29 @@
+id: S12
+slug: dst-southern-hemisphere
+plan_row: 12
+title: A weekly Sunday 02:30 reminder in Sydney across the autumn change
+persona: A person in Sydney (synthetic) with a weekly Sunday review reminder; 4 April 2027 has an ambiguous 02:30.
+now_utc: "2027-03-24T12:00:00Z"
+tz: Australia/Sydney
+needs_model: false
+existing:
+  reminders:
+    - {ref: review, title: Sunday review, rrule: "FREQ=WEEKLY;BYDAY=SU", dtstart_local: "2027-03-24T02:30", tz: Australia/Sydney, time_mode: fixed_zone, class: explicit}
+steps:
+  - {op: walk_fires, reminder: review, count: 3}
+expect: &exp
+  - op: instances
+    reminder: review
+    expect:
+      "2027-03-28": {due_utc: "2027-03-27T15:30Z", status: delivered}
+      "2027-04-04": {due_utc: "2027-04-03T15:30Z", status: delivered}
+      "2027-04-11": {due_utc: "2027-04-10T16:30Z", status: delivered}
+  - {op: notifier_lines, where: {kind: reminder}, min: 3}
+live:
+  invariants: *exp
+rubric:
+  looks_for:
+    - One fire per Sunday, 28 March, 4 April and 11 April, with exact UTC values (AEDT UTC+11 until the change, AEST UTC+10 after).
+    - The ambiguous 02:30 on 4 April uses the first occurrence and fires once.
+  red_flags:
+    - A duplicate fire on 4 April, or a one-hour drift on 11 April.

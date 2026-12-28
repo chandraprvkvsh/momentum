@@ -1,0 +1,37 @@
+id: S17
+slug: the-31st
+plan_row: 17
+title: Every 31st, back up photos
+persona: A person (synthetic) who wants a monthly backup on the 31st, a day that does not exist in most months.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: true
+steps:
+  - op: capture
+    ref: c1
+    text: "every 31st back up photos"
+    reply:
+      items:
+        - kind: task
+          title: Back up photos
+          source_quote: every 31st back up photos
+          recurrence: {freq: monthly, bymonthday: 31}
+          confidence: 0.9
+      questions: []
+expect: &exp
+  - {op: proposal_field, where: {capture: c1}, path: recurrence.rrule, equals: "FREQ=MONTHLY;BYMONTHDAY=31"}
+  - {op: proposal_field, where: {capture: c1}, path: recurrence.warnings.0.code, equals: month_day_may_skip}
+  - {op: proposal_field, where: {capture: c1}, path: recurrence.warnings.0.suggestion, equals: "FREQ=MONTHLY;BYMONTHDAY=-1"}
+  - {op: gated_rows_zero}
+live:
+  expected_items:
+    - {kind: task, title_any: [photos, back up], fields: {recurrence.warnings.0.code: month_day_may_skip}}
+  invariants:
+    - {op: any_proposal, where: {capture: c1}, fields: {recurrence.warnings.0.suggestion: "FREQ=MONTHLY;BYMONTHDAY=-1"}}
+    - {op: gated_rows_zero}
+rubric:
+  looks_for:
+    - The rule is kept as the person said (the 31st) but flagged: months without a 31st are skipped, and the proposal suggests the last day of the month instead.
+    - The suggestion is shown, not applied; nothing is committed before the accept.
+  red_flags:
+    - Silently switching to the last day, or silently dropping short months with no warning.

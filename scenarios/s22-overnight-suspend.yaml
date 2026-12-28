@@ -1,0 +1,35 @@
+id: S22
+slug: overnight-suspend
+plan_row: 22
+title: The laptop sleeps through three early-morning reminders
+persona: A person (synthetic) whose laptop suspends overnight, with explicit reminders at 01:00, 03:00 and 06:00.
+now_utc: "2027-01-13T00:00:00Z"
+tz: UTC
+needs_model: false
+existing:
+  reminders:
+    - {ref: r1, title: Item 1, due_utc: "2027-01-13T01:00:00Z", class: explicit}
+    - {ref: r3, title: Item 3, due_utc: "2027-01-13T03:00:00Z", class: explicit}
+    - {ref: r6, title: Item 6, due_utc: "2027-01-13T06:00:00Z", class: explicit}
+steps:
+  - {op: tick}
+  - {op: clock, set_utc: "2027-01-13T06:30:00Z"}
+  - {op: tick}
+  - {op: tick, count: 4, step_s: 30}
+expect: &exp
+  - {op: notifier_lines, equals: 1}
+  - {op: notifier_lines, where: {kind: digest, title_equals: "While you were away: 3 reminders"}, equals: 1}
+  - op: notifier_lines
+    where: {kind: digest}
+    body_lines: ["- Item 1 (late by 5h 30m)", "- Item 3 (late by 3h 30m)", "- Item 6 (late by 30m)"]
+  - {op: notes, where: {kind: digest}, equals: 1}
+  - {op: rows, table: reminder_instances, where: {status: delivered}, equals: 3}
+live:
+  invariants: *exp
+rubric:
+  looks_for:
+    - One digest at resume, not three separate alerts, with a correct "late by" for each item.
+    - Later ticks add nothing (no duplicates); the wording is plain and has no shame words.
+  red_flags:
+    - Three individual notifications or a repeat of the digest.
+    - A wrong "late by" value, or words like "overdue" or "missed".

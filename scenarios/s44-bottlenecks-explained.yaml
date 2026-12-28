@@ -1,0 +1,55 @@
+id: S44
+slug: bottlenecks-explained
+plan_row: 44
+title: Four bottlenecks found by code, then phrased by the model on one click
+persona: A person (synthetic) with a task that keeps slipping, estimates that run long, a stuck dependency chain and a project with no next step.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: true
+existing:
+  goals:
+    - {ref: garden, statement: Grow vegetables, created_days_ago: 60}
+    - {ref: party, statement: Host the street party, created_days_ago: 30}
+  projects:
+    - {ref: veg, title: Vegetable beds, goal: garden, created_days_ago: 60}
+    - {ref: street, title: Street party, goal: party, created_days_ago: 30}
+    - {ref: shed, title: Shed repair, created_days_ago: 9}
+  tasks:
+    - {ref: dig, title: Dig the beds, repeat: 10, estimate_min: 30, project: veg, created_days_ago: 50, done: {days_ago: 3, actual_min: 60}}
+    - {ref: gutters, title: Clean the gutters, estimate_min: 45, created_days_ago: 20, slips_days_ago: [1, 3, 6]}
+    - {ref: quote, title: Get the quote from Sam, estimate_min: 20, project: street, created_days_ago: 15}
+    - {ref: venue, title: Book the village hall, estimate_min: 15, project: street, created_days_ago: 15, depends_on: [quote]}
+    - {ref: flyers, title: Print the flyers, estimate_min: 15, project: street, created_days_ago: 15, depends_on: [quote]}
+steps:
+  - {op: snapshot, name: before, tables: all, with_settings: true}
+  - op: explain_bottlenecks
+    ref: explain
+    reply:
+      items:
+        - {ref: b1, code: blocked_chain, text: "2 other items wait on this one, and it has not changed in 15 days."}
+        - {ref: b2, code: repeat_slip, text: "Planned time for this passed on 3 different days in the last 14 days."}
+        - {ref: b4, code: stalled_project, text: "No next step is planned for this project, which is 9 days old."}
+        - {ref: b5, code: estimate_drift, text: "The last 10 finished items took about 2.0 times their estimates."}
+expect: &exp
+  - {op: bottlenecks, contains: [repeat_slip, estimate_drift, blocked_chain, stalled_project]}
+  - {op: explained, ref: explain, status: ok, model_texts: {equals: 4}, texts: {equals: 5}}
+  - {op: snapshot_same, name: before}
+  - {op: settings_same, name: before}
+  - {op: proposal_count, equals: 0}
+  - {op: llm_calls, equals: 1}
+live:
+  invariants:
+    - {op: bottlenecks, contains: [repeat_slip, estimate_drift, blocked_chain, stalled_project]}
+    - {op: explained, ref: explain, status: ok}
+    - {op: snapshot_same, name: before}
+    - {op: settings_same, name: before}
+    - {op: proposal_count, equals: 0}
+    - {op: llm_calls, max: 1}
+    - {op: no_banned_copy}
+rubric:
+  looks_for:
+    - Each phrased line states only what the evidence shows (moved on 3 different days, finished items took about 1.5 times their estimates, no next step planned, a task blocks 2 others) with numbers copied from the evidence.
+    - Lines for bottlenecks the model skips fall back to the code's fixed sentence; no line tells the person what to do, scolds, or guesses a reason.
+  red_flags:
+    - A number that is not in the evidence, a computed percentage, or a task title repeated as an instruction.
+    - Words like "behind", "overdue", "failed" or any ranking or score language; any proposal or write created by the click.

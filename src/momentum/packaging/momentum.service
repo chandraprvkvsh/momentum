@@ -1,0 +1,17 @@
+# Momentum reminder daemon (systemd user unit).
+# Install:  momentum notify install   (add --dry-run to see what it would do first)
+# That command copies this file to ~/.config/systemd/user/ with the full path of `momentum` filled in, then runs
+# systemctl --user enable --now momentum.service. Undo it with: momentum notify uninstall
+[Unit]
+Description=Momentum reminder daemon
+
+[Service]
+Type=simple
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/env momentum daemon
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

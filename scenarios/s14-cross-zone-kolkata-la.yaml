@@ -1,0 +1,32 @@
+id: S14
+slug: cross-zone-kolkata-la
+plan_row: 14
+title: A Kolkata user with a call fixed in Los Angeles time across the US DST date
+persona: A product manager in Kolkata (synthetic) who has a daily 09:00 call pinned to Los Angeles time; India has no daylight saving, the US starts it on 14 March 2027.
+now_utc: "2027-03-11T18:00:00Z"
+tz: Asia/Kolkata
+needs_model: false
+existing:
+  reminders:
+    - {ref: call, title: Product call, rrule: "FREQ=DAILY", dtstart_local: "2027-03-11T09:00", tz: America/Los_Angeles, time_mode: fixed_zone, class: explicit}
+steps:
+  - {op: walk_fires, reminder: call, count: 5}
+expect: &exp
+  - op: instances
+    reminder: call
+    expect:
+      "2027-03-12": {due_utc: "2027-03-12T17:00Z", status: delivered}
+      "2027-03-13": {due_utc: "2027-03-13T17:00Z", status: delivered}
+      "2027-03-14": {due_utc: "2027-03-14T16:00Z", dst_adjusted: 0, status: delivered}
+      "2027-03-15": {due_utc: "2027-03-15T16:00Z", status: delivered}
+      "2027-03-16": {due_utc: "2027-03-16T16:00Z", status: delivered}
+  - {op: instance_local, reminder: call, key: "2027-03-13", tz: Asia/Kolkata, equals: "2027-03-13T22:30"}
+  - {op: instance_local, reminder: call, key: "2027-03-14", tz: Asia/Kolkata, equals: "2027-03-14T21:30"}
+live:
+  invariants: *exp
+rubric:
+  looks_for:
+    - The call stays at 09:00 Los Angeles time: 17:00 UTC before 14 March, 16:00 UTC from 14 March.
+    - For the Kolkata user that is 22:30 until 13 March and 21:30 from 14 March, one hour earlier, with no missed or doubled fire.
+  red_flags:
+    - The offset change is applied on the wrong date, or the reminder follows Kolkata time instead of Los Angeles time.

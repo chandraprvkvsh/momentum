@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block content %}
+<p class="lead">Things whose time passed without being done. Each choice below becomes a proposal. Nothing changes until you accept it.</p>
+{% if items %}
+<ul class="items">
+{% for it in items %}
+  <li class="item">
+    <h2>{{ it.title }}</h2>
+    <p class="meta">Time has passed {{ it.slips }} time{{ "" if it.slips == 1 else "s" }}.{% if it.suggested_label %} Suggested: {{ it.suggested_label }}.{% endif %}</p>
+    <div class="actions">
+{% for o in it.options %}
+{% if o.feasible and o.option == "defer" %}
+      <form method="post" action="/tasks/{{ it.task_id }}/option" class="inline">
+        {{ m.csrf() }}
+        <input type="hidden" name="option" value="defer">
+        <label>Defer to
+          <select name="days">
+            <option value="1">Tomorrow</option>
+            <option value="2">In 2 days</option>
+            <option value="3">In 3 days</option>
+          </select>
+        </label>
+        <button type="submit">{{ o.label }}</button>
+      </form>
+{% elif o.feasible and o.option == "split" %}
+      <form method="post" action="/tasks/{{ it.task_id }}/option" class="inline">
+        {{ m.csrf() }}
+        <input type="hidden" name="option" value="split">
+        <label>First step <input type="text" name="step1" maxlength="200" required></label>
+        <label>Second step <input type="text" name="step2" maxlength="200"></label>
+        <button type="submit">{{ o.label }}</button>
+      </form>
+{% elif o.feasible %}
+      {{ m.post_button("/tasks/" ~ it.task_id ~ "/option", o.label, none, {"option": o.option}) }}
+{% else %}
+      <span class="meta">{{ o.label }}: not available{% if o.reason %} ({{ o.reason }}){% endif %}</span>
+{% endif %}
+{% endfor %}
+    </div>
+  </li>
+{% endfor %}
+</ul>
+<form method="post" action="/plan/morning/suggest" class="stack">
+  {{ m.csrf() }}
+  <button type="submit">Ask the assistant to suggest one option each</button>
+  <span class="hint">Sends only these titles to your assistant endpoint. The reply is checked against the options above.</span>
+</form>
+{% else %}
+<p>Nothing slipped. Nothing else is asked of you today.</p>
+{% endif %}
+<p><a href="/plan">Back to Plan</a></p>
+{% endblock %}

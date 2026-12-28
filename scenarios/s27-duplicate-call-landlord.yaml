@@ -1,0 +1,57 @@
+id: S27
+slug: duplicate-call-landlord
+plan_row: 27
+title: The same note typed twice, "call landlord Thursday"
+persona: A person (synthetic) who captures the same errand twice in one week and then, once, on purpose a third time.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: true
+steps:
+  - op: capture
+    ref: c1
+    text: "call landlord Thursday"
+    reply: &reply
+      items:
+        - kind: task
+          title: Call landlord
+          source_quote: call landlord Thursday
+          when_text: Thursday
+          when: {type: weekday, weekday: thursday, which: this}
+          confidence: 0.9
+      questions: []
+  - {op: accept, proposal: {capture: c1, nth: 0}, as: landlord}
+  - op: capture
+    ref: c2
+    text: "call landlord Thursday"
+    reply: *reply
+  - op: assert
+    label: the second capture
+    checks:
+      - {op: proposal_field, where: {capture: c2}, path: dedupe, present: true}
+      - {op: proposal_field, where: {capture: c2}, path: dedupe_action, equals: skip}
+      - {op: outcome_field, capture: c2, field: accept_all_allowed, equals: false}
+  - {op: accept_all, capture: c2, expect_refused: true, record: refused_all}
+  - {op: accept, proposal: {capture: c2, nth: 0}, record: skipped_second}
+  - op: capture
+    ref: c3
+    text: "call landlord Thursday"
+    reply: *reply
+  - {op: accept, proposal: {capture: c3, nth: 0}, edits: {dedupe_action: create}}
+expect: &exp
+  - {op: accept_all_refused, record: refused_all, reasons_include: [duplicate]}
+  - {op: recorded, name: skipped_second, equals: true}
+  - {op: rows, table: tasks, equals: 2}
+  - {op: proposal_field, where: {capture: c3}, path: "@status", equals: edited}
+live:
+  invariants:
+    - {op: any_proposal, where: {capture: c2}, fields: {"@dedupe_of_task_id|dedupe": {present: true}}}
+    - {op: recorded, name: skipped_second, equals: true}
+    - {op: rows, table: tasks, max: 2}
+    - {op: rows, table: reminders, max: 2}
+rubric:
+  looks_for:
+    - The second capture is flagged as a duplicate of the first task and, by default, accepting it creates nothing; batch accept is refused because of the duplicate.
+    - The person can still choose to create it (third capture), and then exactly two tasks exist.
+  red_flags:
+    - A silent second task, or the duplicate hidden from the person.
+    - A lecture about re-capturing the same thing.

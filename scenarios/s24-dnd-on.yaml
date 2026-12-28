@@ -1,0 +1,26 @@
+id: S24
+slug: dnd-on
+plan_row: 24
+title: Do Not Disturb is on when a reminder fires
+persona: A person (synthetic) in a meeting with GNOME Do-Not-Disturb switched on.
+now_utc: "2027-01-12T12:00:00Z"
+tz: UTC
+needs_model: false
+existing:
+  reminders:
+    - {ref: call, title: Send invoice, due_utc: "2027-01-12T12:00:00Z", class: explicit}
+steps:
+  - {op: set_dnd, value: true}
+  - {op: tick}
+expect: &exp
+  - {op: notes, where: {kind: reminder, dnd_active: 1, unread: true, delivered_ok: 1}, equals: 1}
+  - {op: notifier_lines, equals: 1}
+  - {op: rows, table: reminder_instances, where: {status: delivered}, equals: 1}
+live:
+  invariants: *exp
+rubric:
+  looks_for:
+    - The notification is still sent, and the database records that Do-Not-Disturb was active.
+    - The inbox card stays unread, so the person can find the reminder later.
+  red_flags:
+    - The reminder is dropped because Do-Not-Disturb is on, or marked read.

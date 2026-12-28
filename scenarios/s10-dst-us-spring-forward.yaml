@@ -1,0 +1,35 @@
+id: S10
+slug: dst-us-spring-forward
+plan_row: 10
+title: A daily 02:30 reminder in New York across the US spring-forward night
+persona: A person in New York (synthetic) with an evening pill reminder set for 02:30 local time, a time that does not exist on 14 March 2027.
+now_utc: "2027-03-10T12:00:00Z"
+tz: America/New_York
+needs_model: false
+existing:
+  reminders:
+    - {ref: pills, title: Evening pills, rrule: "FREQ=DAILY", dtstart_local: "2027-03-10T02:30", tz: America/New_York, time_mode: fixed_zone, class: explicit}
+steps:
+  - {op: walk_fires, reminder: pills, count: 6}
+expect: &exp
+  - op: instances
+    reminder: pills
+    expect:
+      "2027-03-11": {due_utc: "2027-03-11T07:30Z", dst_adjusted: 0, status: delivered}
+      "2027-03-12": {due_utc: "2027-03-12T07:30Z", dst_adjusted: 0, status: delivered}
+      "2027-03-13": {due_utc: "2027-03-13T07:30Z", dst_adjusted: 0, status: delivered}
+      "2027-03-14": {due_utc: "2027-03-14T07:30Z", dst_adjusted: 1, status: delivered}
+      "2027-03-15": {due_utc: "2027-03-15T06:30Z", dst_adjusted: 0, status: delivered}
+      "2027-03-16": {due_utc: "2027-03-16T06:30Z", dst_adjusted: 0, status: delivered}
+  - {op: notifier_lines, where: {kind: reminder}, min: 6}
+  - {op: notifier_lines, where: {body_contains: "(moved for DST)"}, equals: 1}
+live:
+  invariants: *exp
+rubric:
+  looks_for:
+    - 14 March fires once, shifted forward to 03:30 local (07:30 UTC) and marked as adjusted, never skipped.
+    - Before the change the reminder fires at 02:30 EST (07:30 UTC), after it at 03:30 EDT wall time (06:30 UTC for the later days).
+    - The notification text for the adjusted day says it moved; no alarm or shame wording.
+  red_flags:
+    - A skipped day, or two fires on 14 March.
+    - A reminder that drifts by an hour on later days.

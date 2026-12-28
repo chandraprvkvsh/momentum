@@ -1,0 +1,9 @@
+{% import "_macros.html" as m with context %}
+{% import "_bottlenecks.html" as bt with context %}
+{% if adjustments %}
+<section aria-labelledby="adj-h" id="adjustments">
+  <h2 id="adj-h">Suggested adjustments</h2>
+  <p class="hint">Your plan looks tight. Nothing changes unless you accept these, and they go away after a day.</p>
+  {{ m.cards(adjustments, "/") }}
+</section>
+{% endif %}

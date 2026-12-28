@@ -1,0 +1,42 @@
+id: S23
+slug: daemon-down-two-hours
+plan_row: 23
+title: The reminder service is down for two hours, then restarts
+persona: A person (synthetic) with one reminder due an hour after the service stops running.
+now_utc: "2027-01-12T12:00:00Z"
+tz: UTC
+needs_model: false
+existing:
+  reminders:
+    - {ref: plants, title: Water plants, due_utc: "2027-01-12T13:00:00Z", class: explicit}
+steps:
+  - {op: record, name: down_before_first_run, what: daemon_down}
+  - {op: tick}
+  - {op: record, name: down_just_after_tick, what: daemon_down}
+  - {op: clock, advance: {seconds: 179}}
+  - {op: record, name: down_at_179s, what: daemon_down}
+  - {op: clock, advance: {seconds: 2}}
+  - {op: record, name: down_at_181s, what: daemon_down}
+  - {op: clock, set_utc: "2027-01-12T14:00:00Z"}
+  - {op: record, name: down_at_two_hours, what: daemon_down}
+  - {op: tick, record: resumed_on_restart}
+  - {op: record, name: down_after_restart, what: daemon_down}
+expect: &exp
+  - {op: recorded, name: down_before_first_run, equals: true}
+  - {op: recorded, name: down_just_after_tick, equals: false}
+  - {op: recorded, name: down_at_179s, equals: false}
+  - {op: recorded, name: down_at_181s, equals: true}
+  - {op: recorded, name: down_at_two_hours, equals: true}
+  - {op: recorded, name: resumed_on_restart, equals: true}
+  - {op: recorded, name: down_after_restart, equals: false}
+  - {op: notifier_lines, equals: 1}
+  - {op: notifier_lines, where: {kind: digest, title_equals: "While you were away: 1 reminder", body_contains: "late by 1h 0m"}, equals: 1}
+live:
+  invariants: *exp
+rubric:
+  looks_for:
+    - The "service is not running" banner appears after 3 minutes (181 s) and not at 179 s, and clears after restart.
+    - After restart the missed reminder arrives once, as a catch-up digest that says how late it is, in calm words.
+  red_flags:
+    - No catch-up, or the same reminder delivered twice.
+    - Alarmist wording about the outage.

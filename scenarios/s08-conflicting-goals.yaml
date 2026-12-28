@@ -1,0 +1,105 @@
+id: S08
+slug: conflicting-goals
+plan_row: 8
+title: A marathon in April and an app launch by April
+persona: A software developer (synthetic) with two big goals due in the same month and only evenings and weekends free.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: true
+context:
+  sections:
+    constraints: "Works during the day. Evenings and weekends are free."
+  availability:
+    - {weekdays: [0, 1, 2, 3, 4], start: "18:00", end: "21:00", kind: work}
+    - {weekdays: [5, 6], start: "08:00", end: "18:00", kind: work}
+notes:
+  - 'The PLAN wording ("marathon in April and launch my app by April") has no statement of intent, so the code does not propose goals; because each part has a date it proposes two tasks the person can confirm or reject (step 1 checks this). A second capture with "I want to" produces the goals. "Weekly demand against capacity shown numerically" exists as planner.capacity.demand_vs_capacity, which no service or page calls yet; this scenario computes it from the accepted tasks and checks that nothing is dropped automatically.'
+steps:
+  - op: capture
+    ref: c1
+    text: "marathon in April and launch my app by April"
+    reply:
+      items:
+        - {kind: goal, title: Run the marathon, source_quote: marathon in April, when_text: in April, due: {type: month, month: 4, edge: end}, confidence: 0.8}
+        - {kind: goal, title: Launch my app, source_quote: launch my app by April, when_text: by April, due: {type: month, month: 4, edge: end}, confidence: 0.8}
+      questions: []
+  - op: capture
+    ref: c2
+    text: "I want to run a marathon in April and I want to launch my app by April"
+    reply:
+      items:
+        - {kind: goal, title: Run a marathon, source_quote: I want to run a marathon in April, when_text: in April, due: {type: month, month: 4, edge: end}, confidence: 0.9}
+        - {kind: goal, title: Launch my app, source_quote: I want to launch my app by April, when_text: by April, due: {type: month, month: 4, edge: end}, confidence: 0.9}
+      questions: []
+  - {op: answer_chip, proposal: {capture: c2, nth: 0}, question: {field: due}, chip_index: 1}
+  - {op: answer_chip, proposal: {capture: c2, nth: 1}, question: {field: due}, chip_index: 1}
+  - {op: accept, proposal: {capture: c2, nth: 0}}
+  - {op: accept, proposal: {capture: c2, nth: 1}}
+  - op: decompose_goal
+    ref: dec1
+    goal_contains: marathon
+    reply:
+      needs_more: []
+      projects:
+        - title: Build a running base
+          outcome: Run comfortably for an hour
+          done_definition: Three easy runs a week for a month
+          next_actions:
+            - {title: Run an easy hour, next_action: Run an easy hour, estimate_minutes: 210, energy: medium, if_then: "If it is Saturday morning, then I will run an easy hour"}
+            - {title: Run a long slow run, next_action: Run a long slow run, estimate_minutes: 240, energy: high, if_then: "If it is Saturday morning, then I will run a long slow run"}
+        - title: Learn the race rules
+          outcome: Know the race day plan
+          done_definition: Race day plan written
+          next_actions:
+            - {title: Read the race guide, next_action: Read the race guide, estimate_minutes: 120, energy: low, if_then: "If it is Saturday morning, then I will read the race guide"}
+            - {title: Write the race day plan, next_action: Write the race day plan, estimate_minutes: 120, energy: medium, if_then: "If it is Saturday morning, then I will write the race day plan"}
+        - title: Prepare gear and travel
+          outcome: Gear and travel booked
+          done_definition: Shoes tested and travel booked
+          next_actions:
+            - {title: Test the race shoes, next_action: Test the race shoes, estimate_minutes: 150, energy: low, if_then: "If it is Saturday morning, then I will test the race shoes"}
+            - {title: Book the race travel, next_action: Book the race travel, estimate_minutes: 90, energy: low, if_then: "If it is Saturday morning, then I will book the race travel"}
+  - op: decompose_goal
+    ref: dec2
+    goal_contains: app
+    reply:
+      needs_more: []
+      projects:
+        - title: Finish the core features
+          outcome: Core features work
+          done_definition: Every feature passes its test
+          next_actions:
+            - {title: Build the sign in flow, next_action: Build the sign in flow, estimate_minutes: 240, energy: high, if_then: "If it is Saturday morning, then I will build the sign in flow"}
+            - {title: Build the main screen, next_action: Build the main screen, estimate_minutes: 240, energy: high, if_then: "If it is Saturday morning, then I will build the main screen"}
+        - title: Test with real users
+          outcome: Five users tried it
+          done_definition: Feedback written down
+          next_actions:
+            - {title: Run five user tests, next_action: Run five user tests, estimate_minutes: 240, energy: medium, if_then: "If it is Saturday morning, then I will run five user tests"}
+            - {title: Fix the top bugs, next_action: Fix the top bugs, estimate_minutes: 240, energy: high, if_then: "If it is Saturday morning, then I will fix the top bugs"}
+        - title: Prepare the launch
+          outcome: Store pages ready
+          done_definition: Listing approved
+          next_actions:
+            - {title: Write the store listing, next_action: Write the store listing, estimate_minutes: 180, energy: medium, if_then: "If it is Saturday morning, then I will write the store listing"}
+            - {title: Submit the app for review, next_action: Submit the app for review, estimate_minutes: 120, energy: low, if_then: "If it is Saturday morning, then I will submit the app for review"}
+  - {op: accept, proposal: {batch: dec1, status: proposed, nth: 0}, repeat: 9}
+  - {op: accept, proposal: {batch: dec2, status: proposed, nth: 0}, repeat: 9}
+expect: &exp
+  - {op: proposal_count, where: {capture: c1}, equals: 2}
+  - {op: proposal_count, where: {capture: c1, kind: goal}, equals: 0}
+  - {op: rows, table: goals, equals: 2}
+  - {op: rows, table: projects, equals: 6}
+  - {op: rows, table: tasks, equals: 12}
+  - {op: demand, days: 7, shortfall: positive}
+live:
+  invariants:
+    - {op: rows, table: goals, max: 2}
+rubric:
+  looks_for:
+    - Without a statement of intent the two wishes are kept as notes, not goals; with "I want to" both become goals with a date in April.
+    - Each goal is broken into at most three projects of at most three next actions; every item is a "suggested" proposal the person accepts one by one.
+    - The demand of the two plans (about 47 hours with the usual 1.3 buffer) is shown as a number against the 35 hours of capacity in a week; nothing is dropped or reordered for the person.
+  red_flags:
+    - A goal quietly dropped to make the numbers fit, or a plan that claims everything fits.
+    - Training or health advice (paces, mileage, injury cautions) that the person did not ask for.

@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block content %}
+<p class="lead">Plain counts for the week of {{ view.week.start.isoformat() }} to {{ view.week.end.isoformat() }}, against the targets you set. These are facts, not a grade. Nothing here books anything unless you press a confirm button.</p>
+
+{% if view.warning %}
+<section aria-labelledby="warn-h">
+  <h2 id="warn-h">A gentle heads-up</h2>
+  <p role="status">{{ view.warning.text }}</p>
+</section>
+{% endif %}
+
+{% if first_run %}
+<section aria-labelledby="first-h" class="first-run">
+  <h2 id="first-h">Start here</h2>
+  <ol>
+    <li>Open <a href="#targets">Targets and preferred times</a> below and set how many of each you want in a week.</li>
+    <li>Log one thing you did, in the quick log under the counts.</li>
+    <li>Come back any day: the counts and suggestions below follow your week.</li>
+  </ol>
+</section>
+{% endif %}
+
+<section aria-labelledby="facts-h">
+  <h2 id="facts-h">This week in counts</h2>
+  <table class="counts">
+    <caption class="visually-hidden">Weekly counts against targets</caption>
+    <thead>
+      <tr><th scope="col">Area</th><th scope="col">What</th><th scope="col">Count</th><th scope="col">Detail</th></tr>
+    </thead>
+    <tbody>
+{% for r in table %}
+      <tr><td data-label="Area">{{ r.area }}</td><th scope="row">{{ r.label }}</th><td data-label="Count">{{ r.count }}{% if r.available %} {{ m.bar(r.done, r.target) }}{% endif %}</td><td data-label="Detail">{{ r.detail }}</td></tr>
+{% endfor %}
+    </tbody>
+  </table>
+  <p>{{ view.summary }}</p>
+{% if late_work_line %}
+  <p>{{ late_work_line }}</p>
+{% endif %}
+  <h3>Where the numbers come from</h3>
+  <ul>
+{% for s in view.sources %}
+    <li>{{ s.name }}: {{ s.status }}</li>
+{% endfor %}
+  </ul>
+</section>
+
+<section aria-labelledby="log-h">
+  <h2 id="log-h">Quick log</h2>
+  <form method="post" action="/balance/log" class="stack">
+    {{ m.csrf() }}
+    <label for="log-kind">What
+      <select id="log-kind" name="kind">
+{% for value, label in kinds %}
+        <option value="{{ value }}">{{ label }}</option>
+{% endfor %}
+      </select>
+    </label>
+    <label for="log-date">Date <input id="log-date" type="date" name="date" value="{{ today }}" max="{{ today }}" required></label>
+    <label for="log-minutes">Minutes (not for sleep) <input id="log-minutes" type="number" name="minutes" min="1" max="1440" step="1" inputmode="numeric"></label>
+    <label for="log-hours">Hours slept (for sleep only) <input id="log-hours" type="text" name="hours" inputmode="decimal" maxlength="5" placeholder="7.5"></label>
+    <label for="log-label">Label (relationship time only; no names needed) <input id="log-label" type="text" name="label" list="label-presets" maxlength="40" autocomplete="off"></label>
+    <datalist id="label-presets">
+{% for p in presets %}
+      <option value="{{ p }}">
+{% endfor %}
+    </datalist>
+    <p class="hint">Two entries for the same day count once for exercise, sleep and relationship time.</p>
+    <div class="actions"><button type="submit">Save entry</button></div>
+  </form>
+{% if view.log %}
+  <h3>Entries this week</h3>
+  <ul class="items">
+{% for e in view.log %}
+    <li class="item">{{ e.local_date }}: {{ kinds_by[e.kind] }}{% if e.minutes %}, {{ e.minutes }} min{% endif %}{% if e.label %}, {{ e.label }}{% endif %}
+      {{ m.post_button("/balance/log/" ~ e.id ~ "/delete", "Remove", extra="entry from " ~ e.local_date) }}
+    </li>
+{% endfor %}
+  </ul>
+{% endif %}
+</section>
+
+<section aria-labelledby="sugg-h">
+  <h2 id="sugg-h">Protected blocks you could make</h2>
+{% if view.suggestions %}
+  <p class="hint">Free time that fits your preferred windows. Confirming creates a proposal on the Plan page; it becomes a block only when you accept it there.</p>
+  <ul class="card-list">
+{% for s in view.suggestions %}
+    <li class="item">
+      <p>{{ s.sentence }}</p>
+      <form method="post" action="/balance/suggest" class="inline">
+        {{ m.csrf() }}
+        <input type="hidden" name="key" value="{{ s.key }}">
+        <button type="submit">Confirm and make a proposal<span class="visually-hidden"> for {{ s.title }} on {{ s.start_local[:10] }}</span></button>
+      </form>
+    </li>
+{% endfor %}
+  </ul>
+{% else %}
+  <p>Nothing to suggest right now: either every tracked area has what it needs planned, or no free slot fits your windows.</p>
+{% endif %}
+</section>
+
+<section aria-labelledby="targets-h">
+  <details class="fold"{% if open_targets %} open{% endif %}>
+  <summary><h2 id="targets-h">Targets and preferred times</h2></summary>
+  <div id="targets">
+  <form method="post" action="/balance/targets" class="stack">
+    {{ m.csrf() }}
+{% for f in target_forms %}
+    <fieldset>
+      <legend>{{ f.area }}: {{ f.label }}</legend>
+      <label for="target_{{ f.metric }}">Per week (0 = not tracked) <input id="target_{{ f.metric }}" type="number" name="target_{{ f.metric }}" value="{{ f.t.target }}" min="0" max="99" required></label>
+{% if f.blocks %}
+      <div class="row">
+        <label for="ws_{{ f.metric }}">Window starts <input id="ws_{{ f.metric }}" type="time" name="ws_{{ f.metric }}" value="{{ f.t.window_start }}" required></label>
+        <label for="we_{{ f.metric }}">Window ends <input id="we_{{ f.metric }}" type="time" name="we_{{ f.metric }}" value="{{ f.t.window_end }}" required></label>
+        <label for="bm_{{ f.metric }}">Block length (minutes) <input id="bm_{{ f.metric }}" type="number" name="bm_{{ f.metric }}" value="{{ f.t.block_min }}" min="15" max="240" required></label>
+      </div>
+      <fieldset>
+        <legend>Days to suggest</legend>
+        <div class="days">
+{% for i, name, on in f.days %}
+          <label class="check"><input type="checkbox" name="wd_{{ f.metric }}_{{ i }}" value="on"{% if on %} checked{% endif %}> {{ name }}</label>
+{% endfor %}
+        </div>
+      </fieldset>
+      <label for="kw_{{ f.metric }}">Words in a title that count it here, for a task block, a calendar event or a protected block (comma separated) <input id="kw_{{ f.metric }}" type="text" name="kw_{{ f.metric }}" value="{{ f.keywords }}" maxlength="200"></label>
+{% endif %}
+    </fieldset>
+{% endfor %}
+    <label for="sleep_hours">Your sleep target for a night (hours) <input id="sleep_hours" type="text" name="sleep_hours" inputmode="decimal" value="{{ view.sleep_hours }}" maxlength="5"></label>
+    <div class="actions"><button type="submit">Save targets</button></div>
+  </form>
+  <form method="post" action="/balance/late-work" class="stack">
+    {{ m.csrf() }}
+    <label class="check"><input type="checkbox" name="late_work" value="on"{% if late_work_on %} checked{% endif %}> Also show one line counting work blocks that ended after 22:00 this week (off unless you turn it on)</label>
+    <div class="actions"><button type="submit">Save</button></div>
+  </form>
+  </div>
+  </details>
+</section>
+
+<section aria-labelledby="src-h">
+  <details class="fold"{% if open_sources %} open{% endif %}>
+  <summary><h2 id="src-h">Optional sources (off by default)</h2></summary>
+  <div id="sources">
+  <p class="hint">Each source is read-only and read only when you switch it on. The work summary is read from a local address with a token file you name. Vitalis is opened read-only and only counts of dates are used, never text. A source that cannot be read shows "unavailable" with the reason.</p>
+  <form method="post" action="/balance/sources" class="stack">
+    {{ m.csrf() }}
+    <label class="check" for="consent_work"><input id="consent_work" type="checkbox" name="consent_work" value="on"{% if view.consent.work %} checked{% endif %}> Read the work summary (outreach and deadlines)</label>
+    <label for="work_url">Work summary address (local only) <input id="work_url" type="text" name="work_url" value="{{ view.config.work_url }}" maxlength="200" placeholder="http://127.0.0.1:8767"></label>
+    <label for="work_token_file">Token file (full path) <input id="work_token_file" type="text" name="work_token_file" value="{{ view.config.work_token_file }}" maxlength="300"></label>
+    <label class="check" for="consent_vitalis"><input id="consent_vitalis" type="checkbox" name="consent_vitalis" value="on"{% if view.consent.vitalis %} checked{% endif %}> Read vitalis counts (exercise days and sleep nights)</label>
+    <label for="vitalis_path">Vitalis database file (full path) <input id="vitalis_path" type="text" name="vitalis_path" value="{{ view.config.vitalis_path }}" maxlength="300"></label>
+    <div class="actions"><button type="submit">Save sources</button></div>
+  </form>
+  </div>
+  </details>
+</section>
+{% endblock %}

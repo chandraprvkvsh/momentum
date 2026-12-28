@@ -1,0 +1,34 @@
+{% import "_macros.html" as m with context %}
+{% import "_bottlenecks.html" as bt with context %}
+<section aria-labelledby="rem-h">
+  <h2 id="rem-h">Reminders today</h2>
+{% if next_reminder %}
+  <p>Next reminder: <strong>{{ next_reminder.title }}</strong> at {{ next_reminder.due_local | replace("T", " ") }}</p>
+{% else %}
+  <p>Next reminder: none coming up.</p>
+{% endif %}
+{% if reminders %}
+  <ul class="items">
+{% for r in reminders %}
+    <li class="item">
+      <p><strong>{{ r.title }}</strong> <span class="meta">{{ r.due_local | replace("T", " ") }}{% if r.snooze_count %}, snoozed {{ r.snooze_count }}{% endif %}</span></p>
+      <div class="actions">
+        {{ m.post_button("/instances/" ~ r.id ~ "/ack", "Got it", "/") }}
+        <form method="post" action="/instances/{{ r.id }}/snooze" class="inline">
+          {{ m.csrf() }}
+          <label>Snooze
+            <select name="option">
+{% for o in snooze_options %}
+              <option value="{{ o.option }}">{{ o.label }} ({{ o.due_local | replace("T", " ") }})</option>
+{% endfor %}
+            </select>
+          </label>
+          <button type="submit">Snooze</button>
+        </form>
+      </div>
+    </li>
+{% endfor %}
+  </ul>
+{% endif %}
+  <p>Unread notes: {{ unread }}. <a href="/reminders">See the reminder log</a>.</p>
+</section>

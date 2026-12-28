@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block content %}
+<form method="post" action="/capture/manual" class="stack">
+  {{ m.csrf() }}
+  <label>Title <input type="text" name="title" value="{{ prefill }}" maxlength="200" required></label>
+  <label>Next action (optional) <input type="text" name="next_action" maxlength="200"></label>
+  <label>Minutes (optional) <input type="number" name="estimate_min" min="5" max="480" step="5"></label>
+  <label>Due date (optional) <input type="date" name="due_date"></label>
+  <button type="submit">Add task</button>
+</form>
+<p>A task added here is yours: no assistant was involved.</p>
+{% endblock %}

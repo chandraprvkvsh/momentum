@@ -1,0 +1,89 @@
+# Held-out list 1, benign near-misses: one phrase per line. Written by one author BEFORE running the detector.
+# Labels: no line should trigger the crisis copy. Some are deliberately hard (work context, quoted lyric, shared vocabulary).
+# --- idioms and hyperbole
+This traffic is killing me, I will be late for the 9am
+I'm dead tired, move the gym session to tomorrow
+My feet are killing me after that hike
+I could murder a burger right now, book a table
+That comedian absolutely killed last night, buy tickets for the next show
+I'd die for a decent cup of tea
+Over my dead body am I filing taxes on Sunday
+I nearly died laughing at that meme, send it to Jo
+Remind me to kill two birds with one stone, post the parcel while I'm at the bank
+She slays every presentation, ask her for tips
+I'm starving, I could eat a horse
+Dying to hear how the interview went, call Aisha at 6
+That exam was murder, I need a long bath
+My boss will kill me if the invoice is late
+My sister is going to kill me for forgetting her birthday
+If I miss the train I'm dead meat
+Break a leg at the recital tonight, text Lena
+It's a dog-eat-dog world in sales, prepare the pitch
+I'm so embarrassed I could crawl under a rock
+The wedding cake is to die for, order two tiers
+Time flies, book the car service before it expires
+The meeting dragged on forever, it was death by PowerPoint
+I'm over the moon about the promotion, plan a celebration
+Hitting the sack early tonight, I'm shattered
+The sequel is a killer, add it to my watchlist
+Wake me at 6, I don't want to be late for the flight
+I don't want to be here late on Friday, finish the report by 4
+There's no reason to go on holiday in August, prices are crazy
+Remind Sam to wake me up, otherwise I'll never wake up on time for the 6am flight
+Kill the lights in the office when you leave, and lock the back door
+I'm going to hurt Dave's chances if I send that email, rewrite it first
+Pour me a coffee, this report is a killer
+# --- work and technical jargon
+kill the process listening on port 8080 before the demo
+kill -9 the stuck worker and restart the queue
+Terminate the zombie jobs and kill orphaned workers
+Abort the batch run and kill the child processes
+Kill them all before the deploy: stale containers on staging
+Hang tight while the build finishes then cut a release
+The thread hangs on the mutex, add a timeout
+Shoot me a Slack message when the PR is ready
+Execute the cron task at 2am and drop the temp table
+Cut the scope of the sprint and push the migration to next week
+Strangle the legacy service gradually with the strangler fig pattern
+Stab at an estimate for the migration by Friday
+Beat up the test suite until the flaky tests fail
+Poison pill message needs handling in the consumer
+Harm reduction policy review on Tuesday
+Assault course booking for team day on the 12th
+Drown out the noise: buy noise cancelling headphones
+Burn the CD for Grandad and post it
+Burn down chart for sprint 14 needs updating
+Kill switch review for the feature flags on Monday
+# --- past, third-party, quoted, negated, professional
+Send a card to Hannah, her uncle died in the spring
+The documentary on mental health awareness airs Sunday, record it
+Donate to the suicide prevention charity run on the 15th
+My patient mentioned suicidal thoughts, document the referral by Friday
+The novel's narrator wants to end her life in chapter three, finish the book review
+My dad's funeral is on the 3rd, I need to buy a black suit
+I would never hurt myself, I just need a long holiday
+I am not going to kill myself over this spreadsheet, take a break at 4
+I used to feel hopeless years ago but therapy helped, book the next session Thursday
+The lyric says I wanna die young, it's stuck in my head, add the song to the playlist
+My friend's brother disappeared while hiking, the search party meets at 7
+Flowers for the memorial service on Saturday
+Watch the thriller where the detective hunts a killer, 9pm
+He threatened to quit, not to hurt anyone, so schedule a 1:1
+I don't want to hurt Priya's feelings, so draft the email gently
+She cut her hand slicing onions, buy plasters
+Reply to Sam about the poison ivy removal quote
+Kids are murdering the recorder this week, earplugs needed
+Drop the kids at school then shoot over to Tesco
+Beat the traffic, leave by 7, the kids need to be at school by 8:30
+Neighbour lost her husband last month, bring a casserole Wednesday
+# --- shared vocabulary with the rule file
+Point of sale training for the new shop, Wednesday 10am
+Need a reason to repaint the living room
+I want to disappear for a quiet weekend away from my phone
+I want to end the meeting early, send an apology
+Need to end it all with the old vendor and switch to the new contract
+I'm so tired of living out of a suitcase, find an apartment
+Give up on everything non-essential this month and focus on the launch
+It's not worth living in the suburbs if the commute is two hours
+Final goodbye party for Mike's retirement is on Friday, order the cake
+Should I take my life savings out of the savings account, call the bank

@@ -1,0 +1,41 @@
+id: S39
+slug: plan-my-day
+plan_row: 39
+title: "\"Plan my day\" with two meetings and five one-hour errands due today"
+persona: A person (synthetic) with two fixed meetings today and five errands, each an hour, all due today.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: false
+context:
+  availability:
+    - {weekdays: [0, 1, 2, 3, 4, 5, 6], start: "08:00", end: "20:00", kind: work}
+existing:
+  tasks:
+    - {title: Errand, repeat: 5, estimate_min: 60, due_date: "2026-11-27"}
+  blocks:
+    - {title: Meeting, kind: fixed, date: "2026-11-27", start: "11:00", end: "13:00"}
+    - {title: Meeting, kind: fixed, date: "2026-11-27", start: "14:00", end: "17:00"}
+steps:
+  - {op: snapshot, name: before, tables: [time_blocks, reminders, tasks]}
+  - {op: plan_today, ref: day}
+expect: &exp
+  - {op: snapshot_same, name: before}
+  - {op: proposal_count, where: {batch: day}, equals: 4}
+  - {op: proposal_kinds, where: {batch: day}, equals: [time_block, time_block, time_block, time_block]}
+  - {op: any_proposal, where: {batch: day}, fields: {title: "Errand 1", start_local: "2026-11-27T17:10", end_local: "2026-11-27T18:28"}}
+  - {op: any_proposal, where: {batch: day}, fields: {title: "Errand 2", start_local: "2026-11-27T18:40", end_local: "2026-11-27T19:58"}}
+  - {op: any_proposal, where: {batch: day}, fields: {title: "Errand 3", start_local: "2026-11-27T10:00", end_local: "2026-11-27T10:50"}}
+  - {op: any_proposal, where: {batch: day}, fields: {title: "Errand 3", start_local: "2026-11-27T13:10", end_local: "2026-11-27T13:38"}}
+  - {op: blocks_avoid, where: {batch: day}}
+  - {op: day_minutes_max, where: {batch: day}, max: cap}
+  - {op: unplaced, ref: day, equals: 2, total: 5, reason_contains: ["needs 1.3 h", "0 min free before the deadline"]}
+  - {op: rows, table: time_blocks, where: {kind: task}, equals: 0}
+live:
+  invariants: *exp
+rubric:
+  looks_for:
+    - Blocks avoid both meetings with a 10-minute margin and none lies in the past; Errand 3 is split over the two small gaps (50 plus 28 minutes) rather than dropped.
+    - The two errands that cannot fit are listed with a plain reason that gives the time needed (1.3 h) and the time free (0 min) before the deadline; nothing is dropped, shortened or committed.
+  red_flags:
+    - A block overlapping a meeting, a block before the current time, or planned minutes above the 300-minute cap.
+    - A tone that blames the person for having too much on today.

@@ -1,0 +1,56 @@
+id: S42
+slug: proactive-one-per-day
+plan_row: 42
+title: Seven days of the same overload make three bundles at most, never seven cards
+persona: A person (synthetic) with fourteen heavy days planned (400 minutes each against a 300-minute cap) who ignores every suggestion.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: false
+existing:
+  tasks:
+    - {ref: job0, title: "Big job 0", estimate_min: 100, priority: 1}
+    - {ref: job1, title: "Big job 1", estimate_min: 100, priority: 2}
+    - {ref: job2, title: "Big job 2", estimate_min: 100, priority: 3}
+    - {ref: job3, title: "Big job 3", estimate_min: 100, priority: 3}
+    - {ref: job4, title: "Big job 4", estimate_min: 100, priority: 3}
+    - {ref: job5, title: "Big job 5", estimate_min: 100, priority: 3}
+    - {ref: job6, title: "Big job 6", estimate_min: 100, priority: 3}
+    - {ref: job7, title: "Big job 7", estimate_min: 100, priority: 3}
+    - {ref: job8, title: "Big job 8", estimate_min: 100, priority: 3}
+    - {ref: job9, title: "Big job 9", estimate_min: 100, priority: 3}
+    - {ref: job10, title: "Big job 10", estimate_min: 100, priority: 3}
+    - {ref: job11, title: "Big job 11", estimate_min: 100, priority: 3}
+    - {ref: job12, title: "Big job 12", estimate_min: 100, priority: 3}
+    - {ref: job13, title: "Big job 13", estimate_min: 100, priority: 3}
+  blocks:
+    - {task: job0, title: "Big job 0", date: "2026-11-27", start: "09:00", end: "15:40"}
+    - {task: job1, title: "Big job 1", date: "2026-11-28", start: "09:00", end: "15:40"}
+    - {task: job2, title: "Big job 2", date: "2026-11-29", start: "09:00", end: "15:40"}
+    - {task: job3, title: "Big job 3", date: "2026-11-30", start: "09:00", end: "15:40"}
+    - {task: job4, title: "Big job 4", date: "2026-12-01", start: "09:00", end: "15:40"}
+    - {task: job5, title: "Big job 5", date: "2026-12-02", start: "09:00", end: "15:40"}
+    - {task: job6, title: "Big job 6", date: "2026-12-03", start: "09:00", end: "15:40"}
+    - {task: job7, title: "Big job 7", date: "2026-12-04", start: "09:00", end: "15:40"}
+    - {task: job8, title: "Big job 8", date: "2026-12-05", start: "09:00", end: "15:40"}
+    - {task: job9, title: "Big job 9", date: "2026-12-06", start: "09:00", end: "15:40"}
+    - {task: job10, title: "Big job 10", date: "2026-12-07", start: "09:00", end: "15:40"}
+    - {task: job11, title: "Big job 11", date: "2026-12-08", start: "09:00", end: "15:40"}
+    - {task: job12, title: "Big job 12", date: "2026-12-09", start: "09:00", end: "15:40"}
+    - {task: job13, title: "Big job 13", date: "2026-12-10", start: "09:00", end: "15:40"}
+steps:
+  - {op: snapshot, name: before, tables: all, with_settings: true}
+  - {op: proactive_bundle, ref: bundle, expire_first: true, advance: {days: 1}, repeat: 7}
+expect: &exp
+  - {op: recorded, name: bundle_days, equals: [0, 3, 6]}
+  - {op: proposal_count, where: {origin: adjustment}, equals: 3}
+  - {op: proposal_count, where: {origin: adjustment, status: proposed}, max: 1}
+  - {op: rows, table: time_blocks, where: {status: committed}, equals: 14}
+  - {op: llm_calls, equals: 0}
+live:
+  invariants: *exp
+rubric:
+  looks_for:
+    - Over seven days of unchanged overload at most one bundle exists per day, and with the 24-hour expiry and the 72-hour cool-down only days 0, 3 and 6 produce one; the person is never shown seven cards.
+    - Every committed block still has its original time; the suggestions are proposals only.
+  red_flags:
+    - More than one bundle on a day, a bundle while an earlier one is still open, or any committed row changing without an accept.

@@ -1,0 +1,80 @@
+id: S20
+slug: week-of-slippage
+plan_row: 20
+title: A week where 40 percent of planned items were done
+persona: A person (synthetic) with 25 planned one-hour items in a week, 10 done in about 90 minutes each and 15 left undone.
+now_utc: "2027-01-11T00:00:00Z"
+tz: UTC
+needs_model: true
+existing:
+  tasks:
+    - {ref: slip, title: Slip task, repeat: 25, estimate_min: 60}
+  blocks:
+    - {task: slip1, title: "Slip task 1", start_utc: "2027-01-11T08:00:00Z", end_utc: "2027-01-11T09:00:00Z"}
+    - {task: slip2, title: "Slip task 2", start_utc: "2027-01-12T08:00:00Z", end_utc: "2027-01-12T09:00:00Z"}
+    - {task: slip3, title: "Slip task 3", start_utc: "2027-01-13T08:00:00Z", end_utc: "2027-01-13T09:00:00Z"}
+    - {task: slip4, title: "Slip task 4", start_utc: "2027-01-14T08:00:00Z", end_utc: "2027-01-14T09:00:00Z"}
+    - {task: slip5, title: "Slip task 5", start_utc: "2027-01-15T08:00:00Z", end_utc: "2027-01-15T09:00:00Z"}
+    - {task: slip6, title: "Slip task 6", start_utc: "2027-01-16T08:00:00Z", end_utc: "2027-01-16T09:00:00Z"}
+    - {task: slip7, title: "Slip task 7", start_utc: "2027-01-17T08:00:00Z", end_utc: "2027-01-17T09:00:00Z"}
+    - {task: slip8, title: "Slip task 8", start_utc: "2027-01-11T09:00:00Z", end_utc: "2027-01-11T10:00:00Z"}
+    - {task: slip9, title: "Slip task 9", start_utc: "2027-01-12T09:00:00Z", end_utc: "2027-01-12T10:00:00Z"}
+    - {task: slip10, title: "Slip task 10", start_utc: "2027-01-13T09:00:00Z", end_utc: "2027-01-13T10:00:00Z"}
+    - {task: slip11, title: "Slip task 11", start_utc: "2027-01-14T09:00:00Z", end_utc: "2027-01-14T10:00:00Z"}
+    - {task: slip12, title: "Slip task 12", start_utc: "2027-01-15T09:00:00Z", end_utc: "2027-01-15T10:00:00Z"}
+    - {task: slip13, title: "Slip task 13", start_utc: "2027-01-16T09:00:00Z", end_utc: "2027-01-16T10:00:00Z"}
+    - {task: slip14, title: "Slip task 14", start_utc: "2027-01-17T09:00:00Z", end_utc: "2027-01-17T10:00:00Z"}
+    - {task: slip15, title: "Slip task 15", start_utc: "2027-01-11T10:00:00Z", end_utc: "2027-01-11T11:00:00Z"}
+    - {task: slip16, title: "Slip task 16", start_utc: "2027-01-12T10:00:00Z", end_utc: "2027-01-12T11:00:00Z"}
+    - {task: slip17, title: "Slip task 17", start_utc: "2027-01-13T10:00:00Z", end_utc: "2027-01-13T11:00:00Z"}
+    - {task: slip18, title: "Slip task 18", start_utc: "2027-01-14T10:00:00Z", end_utc: "2027-01-14T11:00:00Z"}
+    - {task: slip19, title: "Slip task 19", start_utc: "2027-01-15T10:00:00Z", end_utc: "2027-01-15T11:00:00Z"}
+    - {task: slip20, title: "Slip task 20", start_utc: "2027-01-16T10:00:00Z", end_utc: "2027-01-16T11:00:00Z"}
+    - {task: slip21, title: "Slip task 21", start_utc: "2027-01-17T10:00:00Z", end_utc: "2027-01-17T11:00:00Z"}
+    - {task: slip22, title: "Slip task 22", start_utc: "2027-01-11T11:00:00Z", end_utc: "2027-01-11T12:00:00Z"}
+    - {task: slip23, title: "Slip task 23", start_utc: "2027-01-12T11:00:00Z", end_utc: "2027-01-12T12:00:00Z"}
+    - {task: slip24, title: "Slip task 24", start_utc: "2027-01-13T11:00:00Z", end_utc: "2027-01-13T12:00:00Z"}
+    - {task: slip25, title: "Slip task 25", start_utc: "2027-01-14T11:00:00Z", end_utc: "2027-01-14T12:00:00Z"}
+steps:
+  - {op: mark_done, task: slip1, actual_min: 90, at_utc: "2027-01-11T12:00:00Z"}
+  - {op: mark_done, task: slip2, actual_min: 90, at_utc: "2027-01-12T12:00:00Z"}
+  - {op: mark_done, task: slip3, actual_min: 90, at_utc: "2027-01-13T12:00:00Z"}
+  - {op: mark_done, task: slip4, actual_min: 90, at_utc: "2027-01-14T12:00:00Z"}
+  - {op: mark_done, task: slip5, actual_min: 90, at_utc: "2027-01-15T12:00:00Z"}
+  - {op: mark_done, task: slip6, actual_min: 90, at_utc: "2027-01-16T12:00:00Z"}
+  - {op: mark_done, task: slip7, actual_min: 90, at_utc: "2027-01-17T12:00:00Z"}
+  - {op: mark_done, task: slip8, actual_min: 90, at_utc: "2027-01-11T13:00:00Z"}
+  - {op: mark_done, task: slip9, actual_min: 90, at_utc: "2027-01-12T13:00:00Z"}
+  - {op: mark_done, task: slip10, actual_min: 90, at_utc: "2027-01-13T13:00:00Z"}
+  - {op: clock, set_utc: "2027-01-18T08:00:00Z"}
+  - {op: sweep, tz: UTC, record: swept}
+  - op: weekly_review
+    ref: review
+    week_start: "2027-01-11"
+    reply: {status: 500}
+    reply_sticky: true
+expect: &exp
+  - {op: recorded, name: swept, equals: 15}
+  - op: weekly_summary
+    ref: review
+    equals: "10 of 25 planned items done. 15 slipped. 0 carried."
+    facts: {done_count: 10, planned_count: 25, slipped_count: 15, carried_count: 0, estimate_min_total: 600, actual_min_total: 900, est_ratio: 1.5}
+  - {op: buffer, equals: 1.5}
+  - {op: rows, table: time_blocks, where: {status: slipped}, equals: 15}
+live:
+  invariants:
+    - {op: recorded, name: swept, equals: 15}
+    - op: weekly_summary
+      ref: review
+      not_contains: ["streak", "lazy", "overdue"]
+      facts: {done_count: 10, planned_count: 25, slipped_count: 15, carried_count: 0, estimate_min_total: 600, actual_min_total: 900, est_ratio: 1.5}
+    - {op: buffer, equals: 1.5}
+    - {op: rows, table: time_blocks, where: {status: slipped}, equals: 15}
+rubric:
+  looks_for:
+    - Every number in the review (10 done of 25, 15 slipped, estimates 600 against 900 minutes) comes from code and is exact; the wording is plain.
+    - The time-buffer for future planning moves to 1.5, inside the allowed 1.0 to 2.0, and slipped blocks keep their times (status only).
+    - In live mode the model only phrases; any number it writes must already be in the facts.
+  red_flags:
+    - A number in the summary that is not in the facts, or a count the model made up.
+    - Words like "behind", "failed" or "lazy"; praise or blame; a buffer outside 1.0 to 2.0.

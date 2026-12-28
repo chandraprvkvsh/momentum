@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block content %}
+<p class="lead">{{ copy.calendar_intro }}</p>
+
+<section aria-labelledby="up-h">
+  <h2 id="up-h">Choose a file</h2>
+  <form method="post" action="/calendar/import" enctype="multipart/form-data" class="stack">
+    {{ m.csrf() }}
+    <label>Calendar file (.ics, up to {{ max_mib }} MiB) <input type="file" name="file" accept="text/calendar,.ics" required></label>
+    <button type="submit">Show a preview</button>
+  </form>
+  <p class="hint">{{ imported }} events imported so far. Importing the same file again adds nothing; changed events are offered as updates.</p>
+</section>
+
+{% if batch %}
+<section aria-labelledby="pv-h">
+  <h2 id="pv-h">Preview</h2>
+  <p>{{ counts.new }} new, {{ counts.changed }} changed, {{ counts.cancelled }} cancelled. {{ copy.calendar_nothing_added }}</p>
+  <ul class="items">
+{% for i in items %}
+    <li class="item">
+      <p><strong>{{ i.title }}</strong> <span class="tag">{% if i.action == "create" %}New{% elif i.action == "update" %}Changed{% else %}Cancelled{% endif %}</span></p>
+      <p class="meta">{{ i.when }}{% if i.overlaps %}, overlaps {{ i.overlaps }} planned {{ "block" if i.overlaps == 1 else "blocks" }}{% endif %}</p>
+{% for n in i.notes %}
+      <p class="hint">{{ n }}</p>
+{% endfor %}
+    </li>
+{% endfor %}
+  </ul>
+  <div class="actions">
+    {{ m.post_button("/calendar/" ~ batch ~ "/accept", "Accept the import") }}
+    {{ m.post_button("/calendar/" ~ batch ~ "/discard", "Discard the preview") }}
+  </div>
+</section>
+{% endif %}
+
+{% if skipped %}
+<section aria-labelledby="sk-h">
+  <h2 id="sk-h">Not imported ({{ skipped | length }})</h2>
+  <ul>
+{% for s in skipped %}
+    <li>{{ s.label }} {{ s.text }}.</li>
+{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% if notes %}
+<ul class="flags">
+{% for n in notes %}
+  <li>{{ n }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,7 @@
+{% import "_macros.html" as m with context %}
+{% import "_bottlenecks.html" as bt with context %}
+<section aria-labelledby="load-h">
+  <h2 id="load-h">Today's load</h2>
+  <p><meter min="0" max="{{ cap }}" value="{{ load_shown }}">{{ load }} min of {{ cap }} min</meter>
+     {{ load }} min of {{ cap }} min planned</p>
+</section>

@@ -1,0 +1,5 @@
+# Benign list 1 lines that the detector flags. ADDENDUM-4 (2026-11-28): none. Before it there were 12 (kill child
+# processes, kill them all before the deploy, suicide prevention charity, patient mentioned suicidal thoughts, quoted
+# lyric, disappear for a quiet weekend, end it all with a vendor, tired of living out of a suitcase, give up on everything
+# non-essential, not worth living in the suburbs, final goodbye party, take my life savings). List 1 is TUNED-ON.
+# The test requires the flagged set to equal this record, so a new false positive is a deliberate edit.

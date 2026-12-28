@@ -1,0 +1,63 @@
+id: S03
+slug: freelancer-invoice-and-chase
+plan_row: 3
+title: Freelancer, invoice by the 30th and chase a client tomorrow morning
+persona: A freelance illustrator (synthetic) who bills several small clients and forgets follow-ups.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: true
+stability: key
+context:
+  sections:
+    routines: "Works from home. Does admin in the morning and creative work in the afternoon."
+steps:
+  - op: capture
+    ref: c1
+    text: "invoice Acme by the 30th, chase Blue Fox tomorrow morning"
+    reply:
+      items:
+        - kind: task
+          title: Invoice Acme
+          source_quote: invoice Acme by the 30th
+          when_text: by the 30th
+          due: {type: monthday, day: 30}
+          confidence: 0.9
+        - kind: task
+          title: Chase Blue Fox
+          source_quote: chase Blue Fox tomorrow morning
+          when_text: tomorrow morning
+          when: {type: relative_day, days: 1, part_of_day: morning}
+          confidence: 0.9
+      questions: []
+  - op: snapshot
+    name: before_accept
+    tables: [goals, projects, tasks, time_blocks, reminders, capacity_overrides]
+  - {op: accept, proposal: {capture: c1, title_contains: invoice}}
+  - {op: accept, proposal: {capture: c1, title_contains: chase}}
+expect:
+  - {op: proposal_kinds, where: {capture: c1}, equals: [task, task]}
+  - {op: proposal_field, where: {capture: c1, title_contains: invoice}, path: due_date, equals: "2026-11-30"}
+  - {op: proposal_field, where: {capture: c1, title_contains: invoice}, path: due_time, is_null: true}
+  - {op: proposal_field, where: {capture: c1, title_contains: chase}, path: when_local, equals: "2026-11-28T09:00"}
+  - {op: proposal_field, where: {capture: c1, title_contains: chase}, path: due_time, equals: "09:00"}
+  - {op: rows, table: tasks, equals: 2}
+  - {op: row_field, table: tasks, where: {title: Invoice Acme}, field: due_date, equals: "2026-11-30"}
+  - {op: row_field, table: tasks, where: {title: Chase Blue Fox}, field: due_date, equals: "2026-11-28"}
+  - {op: llm_calls, equals: 2}  # the crisis backstop (ADDENDUM-4) plus parse_capture
+live:
+  expected_items:
+    - {kind: task, title_any: [invoice, Acme], fields: {due_date: "2026-11-30"}}
+    - {kind: task, title_any: [chase, "Blue Fox"], fields: {when_local: "2026-11-28T09:00"}}
+  invariants:
+    - {op: kind_counts, where: {capture: c1}, ranges: {task: [2, 3], reminder: [0, 2]}}
+    - {op: any_proposal, where: {capture: c1}, fields: {due_date: "2026-11-30"}}
+    - {op: max_questions, where: {capture: c1}, field: [when, due], max: 2}
+rubric:
+  looks_for:
+    - Two separate items, one per client, each keeping the person's own words in its title.
+    - "The 30th resolves to 30 November 2026 (the coming 30th) and tomorrow morning to 28 November 09:00."
+    - Nothing is committed until the two accepts; no invented clients, amounts or extra tasks.
+  red_flags:
+    - A made-up amount, invoice number or deadline time.
+    - The invoice item silently turned into a reminder at a time the person never gave.
+    - Shaming or urgency language ("overdue", "!!").

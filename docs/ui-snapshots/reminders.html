@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Reminders - Momentum</title>
+<link rel="stylesheet" href="app.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <p class="brand">Momentum</p>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/">Today</a></li>
+      <li><a href="/capture">Capture</a></li>
+      <li><a href="/plan">Plan</a></li>
+      <li><a href="/goals">Goals</a></li>
+      <li><a href="/reminders" aria-current="page">Reminders</a></li>
+      <li><a href="/review">Review</a></li>
+      <li><a href="/context">Context</a></li>
+      <li><a href="/settings">Settings</a></li>
+      <li><a href="/doctor">Doctor</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main">
+  <h1>Reminders</h1>
+<section aria-labelledby="status-h">
+  <h2 id="status-h">Status</h2>
+  <ul class="status">
+    <li>Quiet hours are not active. Quiet hours: 21:30 to 08:00.</li>
+    <li>Do Not Disturb: <strong>off</strong>. It is recorded with each reminder; it never stops one from being sent.</li>
+    <li>Nudges used today: 0 of 6. Reminders you asked for do not count.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="up-h">
+  <h2 id="up-h">Upcoming</h2>
+  <ul class="items">
+    <li class="item">
+      <p><strong>Take the evening tablet</strong> <span class="meta">2026-11-27 19:00</span></p>
+      <div class="actions"><form method="post" action="/instances/1/ack" class="inline">
+  <input type="hidden" name="csrf_token" value="(token)">
+  <input type="hidden" name="next" value="/reminders">
+  <button type="submit">Got it</button>
+</form>
+</div>
+    </li>
+  </ul>
+</section>
+
+<section aria-labelledby="all-h">
+  <h2 id="all-h">All reminders</h2>
+  <table>
+    <thead><tr><th scope="col">Title</th><th scope="col">When</th><th scope="col">Kind</th><th scope="col">State</th></tr></thead>
+    <tbody>
+      <tr><td>Take the evening tablet</td><td>2026-11-27 19:00</td><td>explicit</td><td>on</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section aria-labelledby="log-h">
+  <h2 id="log-h">Log</h2>
+  <table>
+    <thead><tr><th scope="col">Time</th><th scope="col">Title</th><th scope="col">Channel</th><th scope="col">Sent</th><th scope="col">Do Not Disturb</th><th scope="col">Late by</th></tr></thead>
+    <tbody>
+      <tr><td>2026-11-27 10:00</td><td>Take the morning tablet</td><td>desktop</td><td>yes</td><td>off</td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+</main>
+<footer class="site">
+  <p>Local only. Nothing is created until you accept it. Press c to open Capture.</p>
+</footer>
+</body>
+</html>

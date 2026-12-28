@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Goals - Momentum</title>
+<link rel="stylesheet" href="app.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <p class="brand">Momentum</p>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/">Today</a></li>
+      <li><a href="/capture">Capture</a></li>
+      <li><a href="/plan">Plan</a></li>
+      <li><a href="/goals" aria-current="page">Goals</a></li>
+      <li><a href="/reminders">Reminders</a></li>
+      <li><a href="/review">Review</a></li>
+      <li><a href="/context">Context</a></li>
+      <li><a href="/settings">Settings</a></li>
+      <li><a href="/doctor">Doctor</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main">
+  <h1>Goals</h1>
+<section class="goal" aria-labelledby="g1">
+  <h2 id="g1">Walk 5 km without stopping by March</h2>
+  <p class="meta">active, target 2027-03-31, reviewed weekly</p>
+  <ul class="tree">
+    <li><strong>Build up weekly walks</strong> <span class="meta">active</span>
+      <ul>
+        <li>Walk to the post box and back <span class="meta">active</span></li>
+      </ul>
+    </li>
+  </ul>
+  <details>
+    <summary>Break this goal into projects and steps</summary>
+    <form method="post" action="/goals/1/decompose" class="stack">
+      <input type="hidden" name="csrf_token" value="(token)">
+      <p class="hint">Optional. A few words each make the suggestions fit you better. They stay suggestions until you accept them.</p>
+      <label>Wish (what do you want?) <input type="text" name="wish" maxlength="300"></label>
+      <label>Outcome (what would be true if it worked?) <input type="text" name="outcome" maxlength="300"></label>
+      <label>Obstacle (what might get in the way?) <input type="text" name="obstacle" maxlength="300"></label>
+      <label>Plan (if the obstacle shows up, then...) <input type="text" name="plan" maxlength="300"></label>
+      <button type="submit">Suggest projects and steps</button>
+    </form>
+  </details>
+</section>
+</main>
+<footer class="site">
+  <p>Local only. Nothing is created until you accept it. Press c to open Capture.</p>
+</footer>
+</body>
+</html>

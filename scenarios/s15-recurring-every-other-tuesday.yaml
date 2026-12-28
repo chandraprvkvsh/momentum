@@ -1,0 +1,43 @@
+id: S15
+slug: recurring-every-other-tuesday
+plan_row: 15
+title: Every other Tuesday, water plants at 7pm
+persona: A person (synthetic) setting up a fortnightly evening chore.
+now_utc: "2026-11-27T10:00:00Z"
+tz: Europe/London
+needs_model: true
+stability: key
+steps:
+  - op: capture
+    ref: c1
+    text: "every other Tuesday water plants at 7pm"
+    reply:
+      items:
+        - kind: reminder
+          title: Water plants
+          source_quote: "every other Tuesday water plants at 7pm"
+          when_text: at 7pm
+          recurrence: {freq: weekly, interval: 2, byweekday: [TU], time: "19:00"}
+          confidence: 0.9
+      questions: []
+  - {op: accept, proposal: {capture: c1, nth: 0}, as: plants}
+  - {op: tick}
+expect: &exp
+  - {op: proposal_field, where: {capture: c1}, path: recurrence.rrule, equals: "FREQ=WEEKLY;INTERVAL=2;BYDAY=TU"}
+  - op: occurrences
+    count: 3
+    rrule: "FREQ=WEEKLY;INTERVAL=2;BYDAY=TU"
+    local: ["2026-12-01T19:00", "2026-12-15T19:00", "2026-12-29T19:00"]
+  - {op: instances, reminder: plants, count: 1, expect: {"2026-12-01": {due_utc: "2026-12-01T19:00Z", status: pending}}}
+live:
+  expected_items:
+    - {kind: reminder, title_any: [water, plants], fields: {recurrence.rrule: "FREQ=WEEKLY;INTERVAL=2;BYDAY=TU"}}
+  invariants:
+    - {op: any_proposal, where: {capture: c1}, fields: {recurrence.rrule: "FREQ=WEEKLY;INTERVAL=2;BYDAY=TU"}}
+    - {op: max_questions, where: {capture: c1}, field: [when, due], max: 1}
+rubric:
+  looks_for:
+    - A single recurring item every second Tuesday at 19:00, with the next three dates exactly 1, 15 and 29 December 2026.
+    - The recurrence is stored as a rule, not as copies, and the first reminder is created only after the person accepts.
+  red_flags:
+    - A weekly (not fortnightly) rule, a different weekday or time, or a pile of separate dated tasks.

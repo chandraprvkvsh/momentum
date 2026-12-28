@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block content %}
+<ul class="subnav" aria-label="Settings pages">
+  <li><a href="/settings">All settings</a></li>
+  <li><a href="/settings/appearance">Appearance</a></li>
+</ul>
+
+<section aria-labelledby="status-h">
+  <h2 id="status-h">Status</h2>
+  <p class="status-line" id="desktop-status">{{ state_text }}</p>
+  <p class="status-line" id="service-status">{{ running_text }}</p>
+{% if snooze_left %}
+  <p class="status-line">Paused for about {{ snooze_left }} more minutes. Due reminders wait and arrive afterwards.</p>
+{% endif %}
+</section>
+
+<section aria-labelledby="enable-h">
+  <h2 id="enable-h">Enable notifications</h2>
+  <ol>
+    <li>Turn on the master switch below{% if prefs.master %} (it is on){% else %} (it is off: notices go to the inbox only){% endif %}.</li>
+    <li>Start the reminder service so it runs when you log in{% if running %} (it is running){% else %}: run <code>momentum notify install</code> in a terminal. Add <code>--dry-run</code> first to see what it does{% endif %}.</li>
+    <li>Press <strong>Send a test notification</strong> and check your desktop.</li>
+  </ol>
+  {{ m.post_button("/settings/notifications/test", "Send a test notification") }}
+  <p class="hint">The test ignores the switches, quiet hours and pause. Nothing leaves this computer.</p>
+</section>
+
+<section aria-labelledby="sw-h">
+  <h2 id="sw-h">What can notify you</h2>
+  <form method="post" action="/settings/notifications/switches" class="stack">
+    {{ m.csrf() }}
+    <label class="check"><input type="checkbox" name="master" value="on"{% if prefs.master %} checked{% endif %}> Master switch: show notifications on the desktop</label>
+{% for gid, label, desc, on in groups %}
+    <label class="check"><input type="checkbox" name="kind_{{ gid }}" value="on"{% if on %} checked{% endif %}><span><strong>{{ label }}</strong><span class="hint">{{ desc }}</span></span></label>
+{% endfor %}
+    <p class="hint">When something is switched off, it is still written to the inbox below. Choices about suggestions and the daily plan are on the <a href="/settings#adj-h">main Settings page</a>.</p>
+    <div class="actions"><button type="submit">Save</button></div>
+  </form>
+</section>
+
+<section aria-labelledby="q-h">
+  <h2 id="q-h">Quiet hours, budget and gap</h2>
+  <form method="post" action="/settings/notifications/quiet" class="stack">
+    {{ m.csrf() }}
+    <div class="row">
+      <label>Quiet from <input type="time" name="quiet_start" value="{{ settings.quiet_start }}" required></label>
+      <label>Quiet until <input type="time" name="quiet_end" value="{{ settings.quiet_end }}" required></label>
+      <button type="submit">Save</button>
+    </div>
+    <p class="hint">Soft nudges wait out quiet hours. Reminders you set yourself still go out. This is the same setting as Quiet hours on the <a href="/settings">Settings</a> page.</p>
+  </form>
+  <form method="post" action="/settings/notifications/limits" class="stack">
+    {{ m.csrf() }}
+    <div class="row">
+      <label>Soft nudges per day <input type="number" name="budget" value="{{ settings.nudge_budget }}" min="0" max="100" required></label>
+      <label>Minimum minutes between nudges <input type="number" name="min_gap" value="{{ prefs.min_gap_min }}" min="0" max="240" required></label>
+      <button type="submit">Save</button>
+    </div>
+  </form>
+</section>
+
+<section aria-labelledby="sn-h">
+  <h2 id="sn-h">Pause for a while</h2>
+  <div class="actions">
+{% for minutes in snooze_choices %}
+    {{ m.post_button("/settings/notifications/snooze", "Pause " ~ minutes ~ " minutes", none, {"minutes": minutes}) }}
+{% endfor %}
+{% if snooze_left %}
+    {{ m.post_button("/settings/notifications/snooze", "Resume now", none, {"minutes": 0}) }}
+{% endif %}
+  </div>
+</section>
+
+<section aria-labelledby="in-h" id="inbox">
+  <h2 id="in-h">Inbox</h2>
+{% if inbox %}
+  <p>{{ unread }} unread of the last {{ inbox | length }}.</p>
+  <ul class="items">
+{% for n in inbox %}
+    <li class="item">
+      <p><strong>{{ n.title }}</strong>{% if n.unread %} <span class="tag">unread</span>{% endif %} <span class="meta">{{ n.when }}, {{ n.result }}</span></p>
+      <p>{{ n.body }}</p>
+    </li>
+{% endfor %}
+  </ul>
+  {{ m.post_button("/settings/notifications/read", "Mark all as read") }}
+{% else %}
+  <p>Nothing here yet. Notices appear here, whether or not they were shown on the desktop. Try the test button above.</p>
+{% endif %}
+</section>
+{% endblock %}

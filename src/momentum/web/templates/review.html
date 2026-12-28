@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% import "_bottlenecks.html" as bt with context %}
+{% macro facts_table(rows) %}
+{% if rows %}
+<table>
+  <tbody>
+{% for label, value in rows %}
+    <tr><th scope="row">{{ label }}</th><td>{{ value }}</td></tr>
+{% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>{{ copy.review_empty }}</p>
+{% endif %}
+{% endmacro %}
+{% block content %}
+<section aria-labelledby="day-h">
+  <h2 id="day-h">Today</h2>
+  <p class="meta">{{ daily.period }}</p>
+  {{ facts_table(daily.rows) }}
+  <p>{{ daily.summary }}</p>
+</section>
+
+{{ bt.section(bottlenecks, "/review", true) }}
+
+<section aria-labelledby="week-h">
+  <h2 id="week-h">This week</h2>
+{% if weekly %}
+  <p class="meta">{{ weekly.period }}</p>
+  {{ facts_table(weekly.rows) }}
+{% if weekly.slipped %}
+  <h3>Time passed without these being done</h3>
+  <ul>
+{% for s in weekly.slipped %}
+    <li>{{ s.title }} <span class="meta">({{ s.slips }} time{{ "" if s.slips == 1 else "s" }})</span></li>
+{% endfor %}
+  </ul>
+{% endif %}
+  <p>{{ weekly.summary }}</p>
+{% if weekly.batch and weekly.batch.cards %}
+  <h3>Suggestions</h3>
+  <p class="hint">These are proposals. Nothing changes unless you accept one.</p>
+  {{ m.cards(weekly.batch, here) }}
+{% endif %}
+{% if weekly.status == "open" %}
+  <form method="post" action="/review/{{ weekly.id }}/complete" class="stack">
+    {{ m.csrf() }}
+    <label for="reflection">Anything you want to note? (optional)</label>
+    <textarea id="reflection" name="reflection" rows="3" maxlength="4000"></textarea>
+    <div class="actions">
+      <button type="submit">Done with this review</button>
+      <button type="submit" name="skip" value="1">Skip it</button>
+    </div>
+  </form>
+{% else %}
+  <p class="meta">Review {{ weekly.status }}.</p>
+{% endif %}
+{% else %}
+  <form method="post" action="/review/weekly" class="stack">
+    {{ m.csrf() }}
+    <button type="submit">Prepare this week's review</button>
+    <span class="hint">Counts are worked out by the app. The assistant only helps with the wording.</span>
+  </form>
+{% endif %}
+</section>
+{% endblock %}
